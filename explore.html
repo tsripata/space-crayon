@@ -206,9 +206,10 @@ function setLang(l) { LANG = okLang(l) || 'en'; try { sessionStorage.setItem(LAN
 
 /* ---------- settings (saved in this browser) ---------- */
 const CFG_KEY = 'spaceCrayon.explore.v1';
-const DEF = { maxShips: 20, playSec: 120, planetScale: 1, shipScale: 1, idleSec: 20, meteorEvery: 90, flareEvery: 120, holeEvery: 180, demoShips: 3, meteorOn: 1, flareOn: 1, holeOn: 1, soundOn: 1, soundVol: 0.7, musicOn: 1 };
+const DEF = { maxShips: 20, playSec: 120, planetScale: 1, shipScale: 1, idleSec: 20, meteorEvery: 90, flareEvery: 120, holeEvery: 180, demoShips: 3, meteorOn: 0, flareOn: 1, holeOn: 0, soundOn: 1, soundVol: 0.7, musicOn: 1 };
 const CFG = { ...DEF };
 try { Object.assign(CFG, JSON.parse(localStorage.getItem(CFG_KEY) || '{}')); } catch (_) {}
+if (!CFG.evOff1) { CFG.meteorOn = 0; CFG.holeOn = 0; CFG.evOff1 = 1; }   /* meteor shower and black hole now start off, also for computers that saved them on before */
 /* older saves used 0 seconds for "off" */
 ['meteor', 'flare', 'hole'].forEach(k => { if (!(CFG[k + 'Every'] > 0)) { CFG[k + 'On'] = 0; CFG[k + 'Every'] = DEF[k + 'Every']; } });
 const saveCfg = () => { try { localStorage.setItem(CFG_KEY, JSON.stringify(CFG)); } catch (_) {} };
@@ -394,7 +395,7 @@ function addShip(img, pl) {
   joinFx(e.x, e.y, pl ? pl.color : '#bfe6ff'); SND.join();
 }
 function arrive(s, p) {
-  p.visits++; if (s.player) SND.ding(panX(p.x));
+  p.visits++;   /* no sound on landing */
   if (p.visits === 1) { p.chip.classList.add('on', 'pop'); setTimeout(() => p.chip.classList.remove('pop'), 600); seenEl.textContent = PL.filter(q => q.visits).length; }
 }
 function updateShip(s, dt) {

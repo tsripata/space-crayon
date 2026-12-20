@@ -894,7 +894,6 @@ function arrive(p) {
   if (p.visits++) return;
   p.chip.classList.add('on', 'pop'); setTimeout(() => p.chip.classList.remove('pop'), 600);
   const n = PL.filter(q => q.visits).length; seenEl.textContent = n;
-  SND.ding(0); SND.chime();
   if (n === PL.length) { setTimeout(() => { showCaption('🏆 ALL PLANETS EXPLORED!', 'สำรวจครบทุกดวงแล้ว เก่งมาก!', 'Great job, space explorer!'); flash('#ffd21a', 1); SND.join(); }, 1500); }
   if (park || (auto && apDest === p)) return;
   if (CFG.guideStop) parkAt(p, { tour: auto });
