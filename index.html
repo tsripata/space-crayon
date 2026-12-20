@@ -3,35 +3,56 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#fff3e0">
+<meta name="theme-color" content="#05071a">
 <title>Space Crayon 🚀</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Mitr:wght@400;500;600&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
-  :root { --bg: #fff3e0; --ink: #33302e; --muted: #8a7f74; --red: #e23636; --yellow: #ffd21a; --line: #f3d9b8; --radius: 26px; }
+  :root { --bg: #05071a; --ink: #eef2ff; --muted: #a9b4d0; --red: #e23636; --title: #ff5b4f; --yellow: #ffd21a; --line: rgba(255,255,255,.16); --radius: 26px; }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Nunito", "Mitr", -apple-system, sans-serif; font-weight: 500;
-    background-image: radial-gradient(rgba(226,54,54,.05) 2px, transparent 2px); background-size: 26px 26px; min-height: 100vh; }
+  html { background: var(--bg); }
+  body { margin: 0; color: var(--ink); font-family: "Nunito", "Mitr", -apple-system, sans-serif; font-weight: 500; min-height: 100vh;
+    /* soft nebula glows over deep space */
+    background:
+      radial-gradient(ellipse 60% 45% at 12% 8%, rgba(124,77,255,.22), transparent 70%),
+      radial-gradient(ellipse 50% 40% at 92% 30%, rgba(0,170,255,.14), transparent 70%),
+      radial-gradient(ellipse 55% 45% at 30% 95%, rgba(255,72,120,.12), transparent 70%),
+      linear-gradient(#070a22, #04051a) fixed; }
+  /* two layers of small stars that stay put while the page scrolls */
+  body::before, body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+  body::before { background-image:
+      radial-gradient(1.8px 1.8px at 20px 30px, #fff, transparent), radial-gradient(1.6px 1.6px at 140px 90px, rgba(255,255,255,.8), transparent),
+      radial-gradient(2px 2px at 230px 170px, #fff, transparent), radial-gradient(1.6px 1.6px at 80px 210px, rgba(255,255,255,.7), transparent),
+      radial-gradient(1.6px 1.6px at 300px 40px, rgba(255,255,255,.6), transparent), radial-gradient(1.8px 1.8px at 190px 260px, rgba(200,220,255,.9), transparent);
+    background-size: 320px 290px; opacity: .55; }
+  body::after { background-image:
+      radial-gradient(2.4px 2.4px at 60px 120px, #fff, transparent), radial-gradient(2.1px 2.1px at 400px 300px, rgba(255,240,200,.9), transparent),
+      radial-gradient(2.2px 2.2px at 520px 80px, rgba(190,210,255,.95), transparent);
+    background-size: 610px 470px; opacity: .7; animation: twinkle 4s ease-in-out infinite alternate; }
+  @keyframes twinkle { from { opacity: .35; } to { opacity: .8; } }
+  @media (prefers-reduced-motion: reduce) { body::after { animation: none; } }
   main { max-width: 1060px; margin: 0 auto; padding: 22px 20px 48px; }
   .top { display: flex; justify-content: flex-end; align-items: center; margin-bottom: 4px; }
-  .lang { display: flex; background: #fff; border: 2px solid var(--line); border-radius: 999px; padding: 3px; }
+  .lang { display: flex; background: rgba(255,255,255,.06); border: 2px solid var(--line); backdrop-filter: blur(6px); border-radius: 999px; padding: 3px; }
   .lang button { border: 0; background: none; font: 700 15px "Nunito", "Mitr", sans-serif; color: var(--muted); padding: 6px 14px; border-radius: 999px; cursor: pointer; }
   .lang button.on { background: var(--red); color: #fff; }
 
   header { text-align: center; margin-bottom: 22px; }
-  h1 { font-family: "Fredoka", "Mitr", sans-serif; font-weight: 700; font-size: clamp(36px, 8vw, 54px); line-height: 1.1; margin: 0 0 6px; color: var(--red); }
+  h1 { font-family: "Fredoka", "Mitr", sans-serif; font-weight: 700; font-size: clamp(36px, 8vw, 54px); line-height: 1.1; margin: 0 0 6px; color: var(--title); text-shadow: 0 0 28px rgba(255,91,79,.35); }
   .sub { margin: 0 auto; color: var(--muted); font-size: 18px; max-width: 30em; text-wrap: balance; }
   .pick { display: inline-block; margin-top: 12px; font: 600 15px "Fredoka", "Mitr", sans-serif; color: var(--ink);
-    background: #fff; border: 2px dashed var(--line); border-radius: 999px; padding: 6px 16px; }
+    background: rgba(255,255,255,.06); border: 2px dashed rgba(255,210,26,.45); border-radius: 999px; padding: 6px 16px; }
 
   /* Desktop: picture on the left, title, steps and Start on the right */
-  .card { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); background: #070b1c; border-radius: var(--radius);
-    overflow: hidden; color: #fff; margin-bottom: 22px; box-shadow: 0 8px 0 rgba(51,48,46,.12); }
+  .card { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); background: #0a0f26; border-radius: var(--radius);
+    overflow: hidden; color: #fff; margin-bottom: 22px; border: 1px solid rgba(255,255,255,.1);
+    box-shadow: 0 14px 40px rgba(0,0,0,.45), 0 0 0 1px rgba(124,77,255,.08); transition: border-color .2s, box-shadow .2s; }
+  .card:hover { border-color: rgba(255,210,26,.35); box-shadow: 0 14px 40px rgba(0,0,0,.45), 0 0 30px rgba(255,210,26,.08); }
   .shot { position: relative; display: block; overflow: hidden; }
   .shot img { display: block; width: 100%; height: 100%; min-height: 100%; aspect-ratio: 16 / 9; object-fit: cover; transition: transform .25s; }
   .shot:hover img { transform: scale(1.03); }
-  .shot::after { content: ""; position: absolute; inset: 0 0 0 auto; width: 18%; background: linear-gradient(90deg, transparent, #070b1c); pointer-events: none; }
+  .shot::after { content: ""; position: absolute; inset: 0 0 0 auto; width: 18%; background: linear-gradient(90deg, transparent, #0a0f26); pointer-events: none; }
   .tags { position: absolute; top: 12px; left: 12px; display: flex; gap: 6px; flex-wrap: wrap; z-index: 1; }
   .tag { font: 700 13px "Nunito", "Mitr", sans-serif; background: rgba(7,11,28,.78); border: 1px solid rgba(255,255,255,.18);
     color: #fff; padding: 4px 11px; border-radius: 999px; backdrop-filter: blur(4px); }
@@ -52,7 +73,7 @@
   .how kbd { font: 700 12px "Nunito", sans-serif; background: rgba(255,210,26,.16); color: var(--yellow); border-radius: 6px; padding: 1px 6px; white-space: nowrap; }
 
   .nw { white-space: nowrap; }
-  main { position: relative; }
+  main { position: relative; z-index: 1; }
   .top { position: absolute; top: 22px; right: 20px; margin: 0; }
   header { padding-top: 18px; }
 
@@ -84,7 +105,7 @@
     .sub { font-size: 16px; }
     .card { grid-template-columns: 1fr; }
     .shot img { height: auto; }
-    .shot::after { inset: auto 0 0 0; width: auto; height: 30%; background: linear-gradient(transparent, #070b1c); }
+    .shot::after { inset: auto 0 0 0; width: auto; height: 30%; background: linear-gradient(transparent, #0a0f26); }
     .info { padding: 4px 18px 18px; gap: 12px; }
     a.go { align-self: stretch; text-align: center; padding: 12px; }
     .how li { font-size: 14.5px; }
@@ -150,19 +171,16 @@
 </main>
 <script>
 (() => {
-  const KEY = 'spaceCrayon.lang';
   const set = l => {
     document.documentElement.lang = l;
     document.querySelectorAll('[data-en]').forEach(e => { const t = e.dataset[l]; if (e.hasAttribute('data-html')) e.innerHTML = t; else e.textContent = t; });
     document.querySelectorAll('img[data-src]').forEach(i => { i.src = `shots/${i.dataset.src}-${l}.webp`; });
     document.querySelectorAll('a.shot, a.go').forEach(a => { a.href = a.getAttribute('href').split('?')[0] + '?lang=' + l; });
     document.querySelectorAll('.lang button').forEach(b => b.classList.toggle('on', b.dataset.l === l));
-    try { localStorage.setItem(KEY, l); } catch (_) {}
   };
   document.querySelectorAll('.lang button').forEach(b => b.onclick = () => set(b.dataset.l));
-  let l = new URLSearchParams(location.search).get('lang');
-  if (!l) { try { l = localStorage.getItem(KEY); } catch (_) {} }
-  set(l === 'th' ? 'th' : 'en');
+  /* English unless the link asks for Thai (?lang=th); a choice from an earlier visit is not reused */
+  set(new URLSearchParams(location.search).get('lang') === 'th' ? 'th' : 'en');
 })();
 </script>
 </body>
