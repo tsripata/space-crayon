@@ -264,13 +264,14 @@ function makeSpaceBackground(W, H, seed, o = {}) {
   g.globalCompositeOperation = 'lighter'; g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
   g.drawImage(nc, 0, 0, W, H);
   const r = rng(seed + 5), temps = [[255, 214, 180], [255, 244, 232], [214, 226, 255], [176, 196, 255]];
-  const count = Math.round((W * H) / 700);
+  const more = o.stars == null ? 1 : o.stars;           /* star-count multiplier (Settings: "Stars") */
+  const count = Math.round((W * H) / 700 * more);
   for (let i = 0; i < count; i++) {
     const m = Math.pow(r(), 3.2), col = temps[(r() * temps.length) | 0];
     g.fillStyle = `rgba(${col[0]},${col[1]},${col[2]},${0.2 + m * 0.8})`;
     const sz = 0.5 + m * 1.5; g.fillRect(r() * W, r() * H, sz, sz);
   }
-  for (let i = 0; i < Math.round((W * H) / 90000) + 8; i++) {
+  for (let i = 0; i < Math.round(((W * H) / 90000 + 8) * more); i++) {
     const x = r() * W, y = r() * H, sz = 6 + r() * 14;
     drawGlow(g, r() < 0.5 ? '#cfe0ff' : '#fff1dc', x, y, sz, 0.8);
     g.globalAlpha = 0.35; g.strokeStyle = '#e8f0ff'; g.lineWidth = 0.6;

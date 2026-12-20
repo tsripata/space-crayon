@@ -146,6 +146,8 @@
   <label><span data-t="planetScale"></span> <b data-v="planetScale"></b><input type="range" data-k="planetScale" min="0.5" max="2" step="0.05"></label>
   <label><span data-t="shipScale"></span> <b data-v="shipScale"></b><input type="range" data-k="shipScale" min="0.5" max="2.5" step="0.05"></label>
   <label><span data-t="idleSec"></span> <b data-v="idleSec"></b><input type="range" data-k="idleSec" min="5" max="120" step="5"></label>
+  <label><span data-t="stars"></span> <b data-v="stars"></b><input type="range" data-k="stars" min="0.25" max="5" step="0.25"></label>
+  <p data-t="starsP"></p>
   <h4 data-t="gfx"></h4>
   <label><span data-t="bright"></span> <b data-v="bright"></b><input type="range" data-k="bright" min="0.7" max="1.8" step="0.05"></label>
   <p data-t="brightP"></p>
@@ -213,6 +215,7 @@ const STR = {
   playSec: ['Play time per kid', 'เวลาเล่นต่อคน'], playSecP: ['After this the ship flies by itself and the next kid can take that number.', 'หมดเวลาแล้วยานจะบินเอง และคนต่อไปกดเลขนั้นได้'],
   demoShips: ['Sample ships at start', 'ยานตัวอย่างตอนเริ่ม'], demoShipsP: ['Added once when the page opens; no more after that.', 'เพิ่มครั้งเดียวตอนเปิดหน้า หลังจากนั้นไม่เพิ่มอีก'],
   planetScale: ['Planet size', 'ขนาดดาวเคราะห์'], shipScale: ['Spaceship size', 'ขนาดยาน'], idleSec: ['Autopilot after no input', 'บินเองเมื่อไม่มีคนขับ'],
+  stars: ['✨ Stars in the sky', '✨ จำนวนดาวบนท้องฟ้า'], starsP: ['More stars look great on a big projected wall.', 'ดาวเยอะ ๆ จะสวยมากบนจอโปรเจกเตอร์ใหญ่'],
   gfx: ['Graphics', 'ภาพ'], glow: ['✨ Glow around the Sun and bright things', '✨ แสงเรืองรองรอบดวงอาทิตย์และของที่สว่าง'], drift: ['🎥 Slow camera drift', '🎥 กล้องลอยช้าๆ'],
   sound: ['Sound', 'เสียง'], allSound: ['🔊 All sound', '🔊 เสียงทั้งหมด'], volume: ['volume', 'ความดัง'], music: ['🎵 Background music', '🎵 เพลงพื้นหลัง'],
   soundP: ['Sound starts after the first click or key press (a browser rule).', 'เสียงจะเริ่มหลังคลิกหรือกดปุ่มครั้งแรก (เป็นกฎของเบราว์เซอร์)'],
@@ -241,7 +244,7 @@ function setLang(l) { LANG = okLang(l) || 'en'; try { sessionStorage.setItem(LAN
 
 /* ---------- settings (saved in this browser; separate from the classic page) ---------- */
 const CFG_KEY = 'spaceCrayon.explore3d.v1';
-const DEF = { bright: 1.15, maxShips: 16, playSec: 120, planetScale: 1, shipScale: 1.2, idleSec: 20, meteorEvery: 90, flareEvery: 120, holeEvery: 180, demoShips: 3, meteorOn: 0, flareOn: 1, holeOn: 0, soundOn: 1, soundVol: 0.7, musicOn: 1, screens: 1, bloom: 1, drift: 1 };
+const DEF = { bright: 1.15, maxShips: 16, playSec: 120, planetScale: 1, shipScale: 1.2, idleSec: 20, meteorEvery: 90, flareEvery: 120, holeEvery: 180, demoShips: 3, stars: 1, meteorOn: 0, flareOn: 1, holeOn: 0, soundOn: 1, soundVol: 0.7, musicOn: 1, screens: 1, bloom: 1, drift: 1 };
 const CFG = { ...DEF };
 try { Object.assign(CFG, JSON.parse(localStorage.getItem(CFG_KEY) || '{}')); } catch (_) {}
 if (!CFG.evOff1) { CFG.meteorOn = 0; CFG.holeOn = 0; CFG.evOff1 = 1; }   /* meteor shower and black hole now start off, also for computers that saved them on before */
@@ -492,7 +495,7 @@ const starMat = new T.ShaderMaterial({
 });
 const stars = new T.Points(new T.BufferGeometry(), starMat); stars.renderOrder = -9; stars.frustumCulled = false; scene.add(stars);
 function buildStars() {
-  const n = Math.round(W * H / 9000) + 60, pos = new Float32Array(n * 3), col = new Float32Array(n * 3), size = new Float32Array(n), ph = new Float32Array(n), r = S.rng(77);
+  const n = Math.round((W * H / 9000 + 60) * CFG.stars), pos = new Float32Array(n * 3), col = new Float32Array(n * 3), size = new Float32Array(n), ph = new Float32Array(n), r = S.rng(77);
   const z = -CAM_D * 0.6, k = (CAM_D - z) / CAM_D;    /* spread wide enough to fill the screen at that depth */
   const temps = [[1, 0.84, 0.7], [1, 0.96, 0.91], [0.84, 0.89, 1], [0.69, 0.77, 1]];
   for (let i = 0; i < n; i++) {
@@ -788,7 +791,7 @@ function layout() {
 
   /* background plane: drawn once at screen resolution, sized so it fills the view (with room for the drift) */
   const m = 1.08, bw = Math.round(W * m), bh = Math.round(H * m);
-  const bgc = S.makeSpaceBackground(bw, bh, 12, { res: 1, nebula: ['#1d2a6b', '#4a1f5e', '#7a3a1a'], intensity: 0.75 });
+  const bgc = S.makeSpaceBackground(bw, bh, 12, { res: 1, nebula: ['#1d2a6b', '#4a1f5e', '#7a3a1a'], intensity: 0.75, stars: CFG.stars });
   if (bgMat.map) bgMat.map.dispose();
   bgMat.map = canvasTex(bgc); bgMat.needsUpdate = true;
   const z = -CAM_D * BG_DEPTH, k = (CAM_D - z) / CAM_D;
@@ -1399,14 +1402,14 @@ function renderSlots() {
 /* ---------- settings panel ---------- */
 const cfgEl = document.getElementById('cfg');
 const every = v => (v <= 0 ? L('Off', 'ปิด') : v < 60 ? v + L(' s', ' วินาที') : (v % 60 ? (v / 60).toFixed(1) : v / 60) + L(' min', ' นาที'));
-const fmt = { bright: v => Math.round(v * 100) + '%', maxShips: v => v, planetScale: v => Math.round(v * 100) + '%', shipScale: v => Math.round(v * 100) + '%', idleSec: v => v + L(' s', ' วินาที'), playSec: v => every(v), demoShips: v => (v ? v : L('None', 'ไม่มี')), soundVol: v => Math.round(v * 100) + '%', meteorEvery: every, flareEvery: every, holeEvery: every };
+const fmt = { stars: v => '×' + v, bright: v => Math.round(v * 100) + '%', maxShips: v => v, planetScale: v => Math.round(v * 100) + '%', shipScale: v => Math.round(v * 100) + '%', idleSec: v => v + L(' s', ' วินาที'), playSec: v => every(v), demoShips: v => (v ? v : L('None', 'ไม่มี')), soundVol: v => Math.round(v * 100) + '%', meteorEvery: every, flareEvery: every, holeEvery: every };
 let lT;
 function applyCfg(key) {
   cfgEl.querySelectorAll('input[data-k]').forEach(i => { i.value = CFG[i.dataset.k]; });
   cfgEl.querySelectorAll('input[data-on]').forEach(i => { i.checked = !!CFG[i.dataset.on]; const ev = i.closest('.ev'); if (ev) ev.classList.toggle('off', !i.checked); });
   cfgEl.querySelectorAll('[data-v]').forEach(b => { b.textContent = fmt[b.dataset.v](CFG[b.dataset.v]); });
   cfgEl.querySelectorAll('[data-a^="scr-"]').forEach(b => b.classList.toggle('on', b.dataset.a === 'scr-' + CFG.screens));
-  if (!key || key === 'planetScale' || key === 'screens') { clearTimeout(lT); lT = setTimeout(layout, 120); }
+  if (!key || key === 'planetScale' || key === 'screens' || key === 'stars') { clearTimeout(lT); lT = setTimeout(layout, 120); }
   if (!key || key === 'shipScale') ships.forEach(s => s.setHeight(shipH()));
   Object.keys(EV).forEach(k => { if (!key || key === EV[k].cfg || key === EV[k].on) schedule(k); });
   SND.set({ on: !!CFG.soundOn, vol: CFG.soundVol, music: !!CFG.musicOn });
