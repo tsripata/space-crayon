@@ -13,7 +13,7 @@
   .hud { position: fixed; left: 50%; top: 14px; width: max-content; white-space: nowrap; transform: translateX(-50%); z-index: 10; pointer-events: none; text-align: center;
     color: #cfe3ff; font: 600 13px "Rajdhani", sans-serif; letter-spacing: .22em; text-transform: uppercase; }
   .hud b { color: #ffd21a; font-size: 16px; }
-  .chips { display: flex; gap: 6px; margin-top: 6px; justify-content: center; }
+  .chips { display: flex; gap: 6px; justify-content: center; }
   .chip { font: 600 13px "Fredoka", "Mitr", sans-serif; letter-spacing: 0; text-transform: none; color: rgba(255,255,255,.45); padding: 4px 10px; border-radius: 999px;
     border: 1px solid rgba(255,255,255,.15); background: rgba(8,12,28,.5); display: flex; align-items: center; gap: 6px; transition: all .4s; }
   .chip i { width: 9px; height: 9px; border-radius: 50%; background: var(--c); opacity: .35; }
@@ -106,7 +106,7 @@
 </head>
 <body>
 <canvas id="c"></canvas>
-<div class="hud"><span data-t="explored"></span> <b id="seen">0</b>/8<div class="chips" id="chips"></div></div>
+<div class="hud"><div class="chips" id="chips"></div></div>
 <div class="topbar"><div class="fleet">🚀 <b id="count">0</b><span id="max">/20</span> <span data-t="explorers"></span></div>
 <div class="pslots" id="pslots"></div></div>
 <div class="sc2" id="pick"><div class="sc2-card" style="text-align:center">
@@ -173,7 +173,7 @@ const askLang = !LANG; if (!LANG) LANG = 'en';
 const L = (en, th) => (LANG === 'th' ? th : en);
 const STR = {
   title: ['Explore the Solar System — Space Crayon', 'สำรวจระบบสุริยะ — Space Crayon'],
-  explored: ['Planets explored', 'สำรวจแล้ว'], explorers: ['explorers', 'นักสำรวจ'],
+  explorers: ['explorers', 'นักสำรวจ'],
   pickH: ['Who will fly this ship?', 'ใครจะขับยานลำนี้?'], pickP: ['Press <b>1–4</b> or a controller button · <b>5</b> = autopilot', 'กด <b>1–4</b> หรือปุ่มบนจอย · <b>5</b> = บินเอง'],
   settings: ['Settings', 'ตั้งค่า'], language: ['Language', 'ภาษา'],
   version: ['Version', 'เวอร์ชัน'], ver1: ['1 · Classic 2D', '1 · แบบเดิม 2D'], ver2: ['2 · 3D (new)', '2 · 3D (ใหม่)'],
@@ -279,8 +279,8 @@ const SPR = window.PLANET_SPRITES || {}, sprites = {};
 Object.keys(SPR).forEach(k => sprites[k] = new SpinSprite(k, SPR[k]));
 const SPIN = { jupiter: 16, saturn: 18 }; /* seconds per turn; others 30 */
 const spr = key => (sprites[key] && sprites[key].ok ? sprites[key] : null);
-const chipsEl = document.getElementById('chips'), seenEl = document.getElementById('seen'), countEl = document.getElementById('count');
-PL.forEach(p => { const c = document.createElement('div'); c.className = 'chip'; c.style.setProperty('--c', p.c); c.innerHTML = `<i></i>${L(p.en, p.th)}`; chipsEl.appendChild(c); p.chip = c; p.visits = 0; });
+const chipsEl = document.getElementById('chips'), countEl = document.getElementById('count');
+PL.forEach(p => { const c = document.createElement('div'); c.className = 'chip on'; c.style.setProperty('--c', p.c); c.innerHTML = `<i></i>${L(p.en, p.th)}`; chipsEl.appendChild(c); p.chip = c; p.visits = 0; });
 
 let W, H, DPR, bg, twk, sun, sx, sy, sunR, moon, frame = 0, time = 0;
 const ships = [], parts = new S.Particles(3000), asteroids = [], rocks = [];
@@ -396,7 +396,6 @@ function addShip(img, pl) {
 }
 function arrive(s, p) {
   p.visits++;   /* no sound on landing */
-  if (p.visits === 1) { p.chip.classList.add('on', 'pop'); setTimeout(() => p.chip.classList.remove('pop'), 600); seenEl.textContent = PL.filter(q => q.visits).length; }
 }
 function updateShip(s, dt) {
   s.update(dt);
