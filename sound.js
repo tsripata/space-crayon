@@ -29,6 +29,8 @@ function apply() {
   out.gain.setTargetAtTime(st.on ? st.vol : 0, t, 0.05);
   music.gain.setTargetAtTime(st.music ? 0.55 : 0, t, 0.4);
   if (st.on && st.music && ac.state === 'running') ambient();
+  /* sound off: pause the whole sound engine, so the browser stops sending (silent) sound to the speakers */
+  if (!st.on && ac.state === 'running') setTimeout(() => { if (!st.on && ac.state === 'running') ac.suspend(); }, 300);
 }
 function unlock() {
   if (!st.on || !init()) return;
