@@ -21,14 +21,14 @@
   .chip.on i { opacity: 1; box-shadow: 0 0 8px var(--c); }
   .chip.pop { transform: scale(1.25); }
   /* ship count + players: one row along the top, under the planet chips, clear of the sun */
-  .topbar { position: fixed; left: 50%; top: 84px; transform: translateX(-50%); z-index: 10; pointer-events: none; display: flex; gap: 8px; align-items: center; white-space: nowrap; }
+  .topbar { position: fixed; left: 50%; top: 54px; transform: translateX(-50%); z-index: 10; pointer-events: none; display: flex; gap: 8px; align-items: center; white-space: nowrap; }
   .fleet { color: #fff; font: 600 16px "Fredoka", "Mitr", sans-serif;
     background: rgba(10,14,32,.55); border: 1px solid rgba(255,255,255,.18); padding: 6px 14px; border-radius: 999px; backdrop-filter: blur(6px); }
   .fleet b { color: #ffd21a; }
   .back { position: fixed; left: 18px; bottom: 16px; z-index: 10; color: rgba(255,255,255,.55); font: 600 14px "Fredoka", "Mitr", sans-serif; text-decoration: none; }
   .fleet span { color: rgba(255,255,255,.5); font-size: 14px; }
   .pslots { display: flex; gap: 8px; }
-  .sc-toasts { top: 140px !important; }
+  .sc-toasts { top: 110px !important; }
   .pslot { display: flex; align-items: center; gap: 8px; font: 600 14px "Fredoka", "Mitr", sans-serif; color: rgba(255,255,255,.5);
     background: rgba(10,14,32,.5); border: 1px solid rgba(255,255,255,.12); border-radius: 999px; padding: 4px 12px 4px 4px; width: max-content; transition: all .3s; }
   .pslot i { font-style: normal; width: 26px; height: 26px; border-radius: 50%; background: var(--c); color: #10131f; display: grid; place-items: center; font-weight: 700; opacity: .45; }
@@ -87,6 +87,11 @@
   .cfg .langs button.on { background: #ff8c1a; border-color: #ff8c1a; color: #fff; }
   html[lang=th] .hud { letter-spacing: .04em; }
   /* start screen: pick English or Thai (skipped with ?lang=en / ?lang=th, e.g. from the Space Crayon page) */
+  /* top-right language switch, as on Galaxy Flight */
+  .flags { position: fixed; right: 14px; top: 12px; z-index: 12; display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(10,14,32,.55); border: 1px solid rgba(255,255,255,.18); backdrop-filter: blur(6px); }
+  .flags button { font-size: 22px; line-height: 1; width: 38px; height: 34px; border-radius: 999px; border: 0; background: none; cursor: pointer; opacity: .45; filter: grayscale(.6); transition: all .2s; }
+  .flags button:hover { opacity: .85; }
+  .flags button.on { opacity: 1; filter: none; background: rgba(255,255,255,.16); box-shadow: 0 0 0 1px rgba(255,210,26,.7); }
   .lang { position: fixed; inset: 0; z-index: 40; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 22px;
     background: radial-gradient(ellipse at center, rgba(10,16,48,.72), rgba(0,0,8,.9)); color: #fff; transition: opacity .5s; }
   .lang.open { display: flex; }
@@ -147,6 +152,7 @@
   <p class="keys" data-t="keys"></p>
   <div class="row"><button data-a="reset" data-t="reset"></button><button data-a="clear" data-t="clear"></button><span></span><button class="big" data-a="close" data-t="done"></button></div>
 </div></div>
+<div class="flags" id="flags"><button data-flag="en" title="English">🇬🇧</button><button data-flag="th" title="ภาษาไทย">🇹🇭</button></div>
 <div class="lang" id="lang">
   <h2>Choose your language · เลือกภาษา<small>Explore the Solar System</small></h2>
   <div class="opts">
@@ -194,6 +200,7 @@ const tr = k => L(STR[k][0], STR[k][1]);
 function applyLang() {
   document.documentElement.lang = LANG; document.title = tr('title');
   document.querySelectorAll('[data-t]').forEach(e => { e.innerHTML = tr(e.dataset.t); });
+  document.querySelectorAll('[data-flag]').forEach(b => b.classList.toggle('on', b.dataset.flag === LANG));
   document.querySelectorAll('.cfg [data-a^="lang-"]').forEach(b => b.classList.toggle('on', b.dataset.a === 'lang-' + LANG));
   if (typeof PL !== 'undefined') PL.forEach(p => { if (p.chip) p.chip.lastChild.textContent = L(p.en, p.th); });
   if (typeof ui !== 'undefined') { ui.setLang(LANG); bCfg.title = L('Settings', 'ตั้งค่า'); bSnd.title = L('Sound on/off', 'เปิด/ปิดเสียง'); }
@@ -903,6 +910,8 @@ bSnd.onclick = () => { CFG.soundOn = CFG.soundOn ? 0 : 1; saveCfg(); applyCfg('s
 ui.bar.insertBefore(bSnd, bCfg);
 applyLang(); Object.keys(EV).forEach(schedule);
 
+/* top-right flags (as on Galaxy Flight): switch the language at once */
+document.querySelectorAll('[data-flag]').forEach(b => b.onclick = () => { setLang(b.dataset.flag); b.blur(); });
 /* language start screen (only when no language came with the link): English is picked; it starts by itself after 30 s */
 if (askLang) {
   const el = document.getElementById('lang'), btns = [...el.querySelectorAll('button[data-lang]')], cnt = document.getElementById('langCount');
