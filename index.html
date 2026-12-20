@@ -206,26 +206,30 @@
 </main>
 <script>
 (() => {
-  const set = l => {
+  /* the games show their own language picker unless the link carries ?lang=, so add it only once a language was really chosen here */
+  let picked = false;
+  const set = (l, pick) => {
+    if (pick) picked = true;
     document.documentElement.lang = l;
     document.querySelectorAll('[data-en]').forEach(e => { const t = e.dataset[l]; if (e.hasAttribute('data-html')) e.innerHTML = t; else e.textContent = t; });
     document.querySelectorAll('img[data-src]').forEach(i => { i.src = `shots/${i.dataset.src}-${l}.webp`; });
-    document.querySelectorAll('a.shot, a.go').forEach(a => { a.href = a.getAttribute('href').split('?')[0] + '?lang=' + l; });
+    document.querySelectorAll('a.shot, a.go').forEach(a => { a.href = a.getAttribute('href').split('?')[0] + (picked ? '?lang=' + l : ''); });
     document.querySelectorAll('.lang button').forEach(b => b.classList.toggle('on', b.dataset.l === l));
   };
-  document.querySelectorAll('.lang button').forEach(b => b.onclick = () => set(b.dataset.l));
+  document.querySelectorAll('.lang button').forEach(b => b.onclick = () => set(b.dataset.l, true));
   /* Explore version 1 (classic 2D) or 2 (3D); the choice is remembered, and both games can switch from their ⚙️ Settings too */
   const card = document.querySelector('.card.explore'), KEY = 'spaceCrayon.exploreVer';
   const ver = v => {
     const page = v === '1' ? 'explore.html' : 'explore3d.html', img = card.querySelector('img');
     img.dataset.src = v === '1' ? 'explore' : 'explore3d'; img.src = `shots/${img.dataset.src}-${document.documentElement.lang}.webp`;
-    card.querySelectorAll('a.shot, a.go').forEach(a => { a.href = page + '?' + (a.getAttribute('href').split('?')[1] || ''); });
+    card.querySelectorAll('a.shot, a.go').forEach(a => { const q = a.getAttribute('href').split('?')[1]; a.href = page + (q ? '?' + q : ''); });
     card.querySelectorAll('#ver button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
     try { localStorage.setItem(KEY, v); } catch (_) {}
   };
   card.querySelectorAll('#ver button').forEach(b => b.onclick = () => ver(b.dataset.v));
   /* English unless the link asks for Thai (?lang=th); a choice from an earlier visit is not reused */
-  set(new URLSearchParams(location.search).get('lang') === 'th' ? 'th' : 'en');
+  const q = new URLSearchParams(location.search).get('lang');
+  set(q === 'th' ? 'th' : 'en', q === 'th' || q === 'en');
   let v0 = null; try { v0 = localStorage.getItem(KEY); } catch (_) {}
   ver(v0 === '1' ? '1' : '2');
 })();
