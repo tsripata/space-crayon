@@ -7,7 +7,7 @@
 <title>Space Crayon 🚀</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Mitr:wght@400;500;600&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Fredoka:wght@500;600;700&family=Orbitron:wght@800;900&family=Mitr:wght@400;500;600&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
   :root { --bg: #05071a; --ink: #eef2ff; --muted: #a9b4d0; --red: #e23636; --title: #ff5b4f; --yellow: #ffd21a; --line: rgba(255,255,255,.16); --radius: 26px; }
   * { box-sizing: border-box; }
@@ -30,6 +30,7 @@
       radial-gradient(2.4px 2.4px at 60px 120px, #fff, transparent), radial-gradient(2.1px 2.1px at 400px 300px, rgba(255,240,200,.9), transparent),
       radial-gradient(2.2px 2.2px at 520px 80px, rgba(190,210,255,.95), transparent);
     background-size: 610px 470px; opacity: .7; animation: twinkle 4s ease-in-out infinite alternate; }
+  #sky { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
   @keyframes twinkle { from { opacity: .35; } to { opacity: .8; } }
   @media (prefers-reduced-motion: reduce) { body::after { animation: none; } }
   main { max-width: 1060px; margin: 0 auto; padding: 22px 20px 48px; }
@@ -39,23 +40,27 @@
   .lang button.on { background: var(--red); color: #fff; }
 
   header { text-align: center; margin-bottom: 22px; }
-  h1 { position: relative; display: inline-block; font-family: "Fredoka", "Mitr", sans-serif; font-weight: 700; font-size: clamp(40px, 9vw, 66px);
-    line-height: 1.15; margin: 0 0 12px; padding: 0 6px; color: var(--title); white-space: nowrap; }
-  html[lang="th"] h1 { font-size: clamp(27px, 7.4vw, 60px); }
-  /* crayon letters: each its own colour with waxy streaks, inside a white sticker outline */
-  .logo { display: inline-block; letter-spacing: .01em;
-    filter: drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff)
-            drop-shadow(0 7px 0 #2a2f6b) drop-shadow(0 10px 18px rgba(0,0,0,.45)); }
-  .logo .ch { display: inline-block; color: var(--c);
-    background: repeating-linear-gradient(112deg, rgba(255,255,255,.28) 0 1.5px, transparent 1.5px 5px), var(--c);
-    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
-    transform: rotate(var(--r)) translateY(var(--y)); }
-  .logo .sp { display: inline-block; width: .28em; }
-  .rocket { display: inline-block; margin-left: .18em; animation: float 3s ease-in-out infinite; filter: drop-shadow(0 6px 10px rgba(0,0,0,.4)); }
+  h1 { position: relative; display: inline-block; font-family: "Orbitron", "Chakra Petch", sans-serif; font-weight: 900; font-size: clamp(30px, 7.4vw, 58px);
+    line-height: 1.15; margin: 0 0 14px; padding: 0 6px 12px; white-space: nowrap; letter-spacing: .06em; text-transform: uppercase; }
+  html[lang="th"] h1 { font-family: "Chakra Petch", "Mitr", sans-serif; font-weight: 700; letter-spacing: .02em; font-size: clamp(32px, 8.4vw, 64px); }
+  /* futuristic title: chrome-to-neon gradient with a light sweep and a soft glow */
+  .logo { display: inline-block;
+    background: linear-gradient(100deg, #8ff5ff 0%, #ffffff 22%, #ffb020 45%, #ff5ab4 70%, #8a7bff 100%);
+    background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: #fff;
+    filter: drop-shadow(0 0 14px rgba(255,140,60,.35)) drop-shadow(0 0 30px rgba(120,110,255,.3));
+    animation: sheen 7s ease-in-out infinite alternate; }
+  @keyframes sheen { from { background-position: 0% 0; } to { background-position: 100% 0; } }
+  /* thin neon line under the title, with a light running along it */
+  h1::after { content: ""; position: absolute; left: 8%; right: 8%; bottom: 0; height: 2px; border-radius: 2px;
+    background: linear-gradient(90deg, transparent, #ffb020 20%, #ff5ab4 50%, #8a7bff 80%, transparent);
+    box-shadow: 0 0 10px rgba(255,140,60,.6); }
+  h1::before { content: ""; position: absolute; bottom: -2px; left: 8%; width: 60px; height: 6px; border-radius: 6px;
+    background: radial-gradient(closest-side, #fff, rgba(255,255,255,0)); animation: scan 4s ease-in-out infinite; }
+  @keyframes scan { 0% { left: 8%; opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { left: calc(92% - 60px); opacity: 0; } }
+  .rocket { display: inline-block; margin-left: .25em; font-size: .85em; -webkit-text-fill-color: initial; animation: float 3s ease-in-out infinite;
+    filter: drop-shadow(0 0 12px rgba(255,176,32,.45)); }
   @keyframes float { 0%, 100% { transform: translate(0, 0) rotate(0); } 50% { transform: translate(4px, -7px) rotate(6deg); } }
-  .scribble { position: absolute; left: 6%; right: 14%; bottom: -10px; width: 80%; height: 16px; overflow: visible; }
-  .scribble path { fill: none; stroke: var(--yellow); stroke-width: 5; stroke-linecap: round; opacity: .9; }
-  @media (prefers-reduced-motion: reduce) { .rocket { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .rocket, .logo, h1::before { animation: none; } }
   .sub { margin: 0 auto; color: var(--muted); font-size: 18px; max-width: 30em; text-wrap: balance; }
   .pick { display: inline-block; margin-top: 12px; font: 600 15px "Fredoka", "Mitr", sans-serif; color: var(--ink);
     background: rgba(255,255,255,.06); border: 2px dashed rgba(255,210,26,.45); border-radius: 999px; padding: 6px 16px; }
@@ -66,9 +71,7 @@
     box-shadow: 0 0 0 6px var(--accent-soft), 0 0 36px var(--accent-soft), 0 18px 44px rgba(0,0,0,.5);
     transition: box-shadow .2s, transform .2s; }
   .card:hover { transform: translateY(-2px); box-shadow: 0 0 0 6px var(--accent-soft), 0 0 52px var(--accent-glow), 0 22px 48px rgba(0,0,0,.55); }
-  /* each game has its own colour */
-  .card.fly { --accent: #45c4ff; --accent-soft: rgba(69,196,255,.14); --accent-glow: rgba(69,196,255,.32); }
-  .card.explore { --accent: #ffb020; --accent-soft: rgba(255,176,32,.14); --accent-glow: rgba(255,176,32,.32); }
+  .card { --accent: #ffb020; --accent-soft: rgba(255,176,32,.14); --accent-glow: rgba(255,176,32,.32); }
   .card h3 { color: var(--accent) !important; }
   .shot { position: relative; display: block; overflow: hidden; }
   .shot img { display: block; width: 100%; height: 100%; min-height: 100%; aspect-ratio: 16 / 9; object-fit: cover; transition: transform .25s; }
@@ -103,7 +106,8 @@
     main { max-width: 980px; padding-top: 14px; }
     .top { top: 14px; }
     header { padding-top: 6px; margin-bottom: 16px; }
-    h1, html[lang="th"] h1 { font-size: 50px; margin-bottom: 8px; }
+    h1 { font-size: 44px; margin-bottom: 10px; }
+    html[lang="th"] h1 { font-size: 50px; margin-bottom: 10px; }
     .sub { font-size: 16px; }
     .pick { display: none; }
     .card { margin-bottom: 24px; }
@@ -115,7 +119,7 @@
     a.go { padding: 9px 28px; font-size: 17px; }
   }
 
-  html[lang="th"] h1, html[lang="th"] h2 { font-family: "Mitr", "Fredoka", sans-serif; font-weight: 600; }
+  html[lang="th"] h2 { font-family: "Mitr", "Fredoka", sans-serif; font-weight: 600; }
 
   /* Tablets and phones: stack the picture above the text */
   @media (max-width: 780px) {
@@ -134,14 +138,14 @@
 </style>
 </head>
 <body>
+<canvas id="sky" aria-hidden="true"></canvas>
 <main>
   <div class="top">
     <div class="lang"><button data-l="en" class="on">EN</button><button data-l="th">ไทย</button></div>
   </div>
 
   <header>
-    <h1><span class="logo" data-logo data-en="Space Crayon" data-th="ยานอวกาศฝีมือหนู">Space Crayon</span><span class="rocket" aria-hidden="true">🚀</span>
-      <svg class="scribble" viewBox="0 0 300 18" preserveAspectRatio="none" aria-hidden="true"><path d="M4 11 C 40 3, 70 15, 105 8 S 170 3, 205 10 S 265 15, 296 6" /></svg></h1>
+    <h1><span class="logo" data-en="Space Crayon" data-th="ยานอวกาศฝีมือหนู">Space Crayon</span><span class="rocket" aria-hidden="true">🚀</span></h1>
     <p class="sub" data-en="A trip around our solar system, for young space explorers." data-th="ออกเดินทางรอบระบบสุริยะ สำหรับนักสำรวจอวกาศตัวน้อย">A trip around our solar system, for young space explorers.</p>
     <span class="pick" data-en="👇 Pick a game" data-th="👇 เลือกเกมที่อยากเล่น">👇 Pick a game</span>
   </header>
@@ -192,31 +196,10 @@
 
 </main>
 <script>
-/* split the title into letters (whole Thai clusters kept together), each in a crayon colour */
-function crayon(el) {
-  const text = el.textContent, COLORS = ['#ff4d4d', '#ff9f1c', '#ffd21a', '#5fd35f', '#3fb6ff', '#a06bff', '#ff6fb5'];
-  const parts = window.Intl && Intl.Segmenter ? [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(text)].map(s => s.segment) : [...text];
-  el.setAttribute('aria-label', text);
-  el.innerHTML = '';
-  let n = 0;
-  for (const p of parts) {
-    const s = document.createElement('span');
-    s.setAttribute('aria-hidden', 'true');
-    if (p === ' ') { s.className = 'sp'; } else {
-      s.className = 'ch'; s.textContent = p;
-      s.style.setProperty('--c', COLORS[n % COLORS.length]);
-      s.style.setProperty('--r', (n % 2 ? 4 : -4) * (n % 3 ? 1 : .5) + 'deg');
-      s.style.setProperty('--y', (n % 2 ? -2 : 2) + 'px');
-      n++;
-    }
-    el.appendChild(s);
-  }
-}
 (() => {
   const set = l => {
     document.documentElement.lang = l;
     document.querySelectorAll('[data-en]').forEach(e => { const t = e.dataset[l]; if (e.hasAttribute('data-html')) e.innerHTML = t; else e.textContent = t; });
-    crayon(document.querySelector('[data-logo]'));
     document.querySelectorAll('img[data-src]').forEach(i => { i.src = `shots/${i.dataset.src}-${l}.webp`; });
     document.querySelectorAll('a.shot, a.go').forEach(a => { a.href = a.getAttribute('href').split('?')[0] + '?lang=' + l; });
     document.querySelectorAll('.lang button').forEach(b => b.classList.toggle('on', b.dataset.l === l));
@@ -224,6 +207,45 @@ function crayon(el) {
   document.querySelectorAll('.lang button').forEach(b => b.onclick = () => set(b.dataset.l));
   /* English unless the link asks for Thai (?lang=th); a choice from an earlier visit is not reused */
   set(new URLSearchParams(location.search).get('lang') === 'th' ? 'th' : 'en');
+})();
+</script>
+<script>
+/* shooting stars and the odd big comet drifting across the sky behind the page */
+(() => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const cv = document.getElementById('sky'), g = cv.getContext('2d');
+  let W, H, dpr, items = [], next = 0, last = 0;
+  const fit = () => { dpr = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); };
+  addEventListener('resize', fit); fit();
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  function spawn(comet) {
+    // start above or to the right of the screen and fall down-left (sometimes down-right)
+    const left = Math.random() < .25, ang = (left ? rnd(20, 40) : rnd(140, 160)) * Math.PI / 180;
+    const speed = comet ? rnd(160, 240) : rnd(700, 1100);
+    items.push({ x: left ? rnd(-.1, .5) * W : rnd(.4, 1.1) * W, y: rnd(-.15, .35) * H, vx: Math.cos(ang) * speed, vy: Math.sin(ang) * speed,
+      len: comet ? rnd(160, 260) : rnd(90, 180), w: comet ? rnd(2.5, 3.5) : rnd(1, 1.8), life: 0, max: comet ? rnd(6, 9) : rnd(.9, 1.6), comet,
+      hue: comet ? (Math.random() < .5 ? 190 : 35) : 210 });
+  }
+  function frame(t) {
+    const dt = Math.min((t - last) / 1000 || 0, .05); last = t;
+    if (t > next) { spawn(Math.random() < .18); if (Math.random() < .3) spawn(false); next = t + rnd(900, 2600); }
+    g.clearRect(0, 0, W, H);
+    items = items.filter(o => (o.life += dt) < o.max);
+    for (const o of items) {
+      o.x += o.vx * dt; o.y += o.vy * dt;
+      const k = o.life / o.max, a = Math.sin(Math.PI * Math.min(1, k * 1.15)); // fade in and out
+      const sp = Math.hypot(o.vx, o.vy), tx = o.x - o.vx / sp * o.len, ty = o.y - o.vy / sp * o.len;
+      const tail = g.createLinearGradient(o.x, o.y, tx, ty);
+      tail.addColorStop(0, `hsla(${o.hue}, 100%, 92%, ${a})`); tail.addColorStop(.25, `hsla(${o.hue}, 100%, 70%, ${a * .5})`); tail.addColorStop(1, `hsla(${o.hue}, 100%, 60%, 0)`);
+      g.strokeStyle = tail; g.lineWidth = o.w; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(o.x, o.y); g.lineTo(tx, ty); g.stroke();
+      const r = o.comet ? 14 : 6, head = g.createRadialGradient(o.x, o.y, 0, o.x, o.y, r);
+      head.addColorStop(0, `rgba(255,255,255,${a})`); head.addColorStop(.3, `hsla(${o.hue}, 100%, 75%, ${a * .6})`); head.addColorStop(1, `hsla(${o.hue}, 100%, 60%, 0)`);
+      g.fillStyle = head; g.beginPath(); g.arc(o.x, o.y, r, 0, Math.PI * 2); g.fill();
+    }
+    requestAnimationFrame(frame);
+  }
+  spawn(true); requestAnimationFrame(frame);
 })();
 </script>
 </body>
