@@ -148,6 +148,8 @@
   <label><span data-t="idleSec"></span> <b data-v="idleSec"></b><input type="range" data-k="idleSec" min="5" max="120" step="5"></label>
   <label><span data-t="stars"></span> <b data-v="stars"></b><input type="range" data-k="stars" min="0.25" max="5" step="0.25"></label>
   <p data-t="starsP"></p>
+  <label><span data-t="sparkle"></span> <b data-v="sparkle"></b><input type="range" data-k="sparkle" min="0" max="120" step="5"></label>
+  <p data-t="sparkleP"></p>
   <h4 data-t="gfx"></h4>
   <label><span data-t="bright"></span> <b data-v="bright"></b><input type="range" data-k="bright" min="0.7" max="1.8" step="0.05"></label>
   <p data-t="brightP"></p>
@@ -215,6 +217,7 @@ const STR = {
   demoShips: ['Sample ships at start', 'ยานตัวอย่างตอนเริ่ม'], demoShipsP: ['Added once when the page opens; no more after that.', 'เพิ่มครั้งเดียวตอนเปิดหน้า หลังจากนั้นไม่เพิ่มอีก'],
   planetScale: ['Planet size', 'ขนาดดาวเคราะห์'], shipScale: ['Spaceship size', 'ขนาดยาน'], idleSec: ['Autopilot after no input', 'บินเองเมื่อไม่มีคนขับ'],
   stars: ['✨ Stars in the sky', '✨ จำนวนดาวบนท้องฟ้า'], starsP: ['More stars look great on a big projected wall.', 'ดาวเยอะ ๆ จะสวยมากบนจอโปรเจกเตอร์ใหญ่'],
+  sparkle: ['🌟 Star sparkles', '🌟 ดาวกะพริบวิบวับ'], sparkleP: ['How often a star flashes with a big sparkle, across the whole sky. Far left = off.', 'ความถี่ที่ดาวจะเปล่งประกายวิบวับทั่วท้องฟ้า เลื่อนไปซ้ายสุด = ปิด'],
   gfx: ['Graphics', 'ภาพ'], drift: ['🎥 Slow camera drift', '🎥 กล้องลอยช้าๆ'],
   sound: ['Sound', 'เสียง'], allSound: ['🔊 All sound', '🔊 เสียงทั้งหมด'], volume: ['volume', 'ความดัง'], music: ['🎵 Background music', '🎵 เพลงพื้นหลัง'],
   soundP: ['Sound starts after the first click or key press (a browser rule).', 'เสียงจะเริ่มหลังคลิกหรือกดปุ่มครั้งแรก (เป็นกฎของเบราว์เซอร์)'],
@@ -243,7 +246,7 @@ function setLang(l) { LANG = okLang(l) || 'en'; try { sessionStorage.setItem(LAN
 
 /* ---------- settings (saved in this browser; separate from the classic page) ---------- */
 const CFG_KEY = 'spaceCrayon.explore3d.v1';
-const DEF = { bright: 1.15, maxShips: 16, playSec: 120, planetScale: 1, shipScale: 1.2, idleSec: 20, meteorEvery: 90, flareEvery: 120, holeEvery: 180, demoShips: 3, stars: 1, meteorOn: 0, flareOn: 1, holeOn: 0, soundOn: 1, soundVol: 0.7, musicOn: 1, screens: 1, drift: 1 };
+const DEF = { bright: 1.15, maxShips: 16, playSec: 120, planetScale: 1, shipScale: 1.2, idleSec: 20, meteorEvery: 90, flareEvery: 120, holeEvery: 180, demoShips: 3, stars: 1, sparkle: 30, meteorOn: 0, flareOn: 1, holeOn: 0, soundOn: 1, soundVol: 0.7, musicOn: 1, screens: 1, drift: 1 };
 const CFG = { ...DEF };
 try { Object.assign(CFG, JSON.parse(localStorage.getItem(CFG_KEY) || '{}')); } catch (_) {}
 if (!CFG.evOff1) { CFG.meteorOn = 0; CFG.holeOn = 0; CFG.evOff1 = 1; }   /* meteor shower and black hole now start off, also for computers that saved them on before */
@@ -480,13 +483,27 @@ const bgMat = new T.MeshBasicMaterial({ color: 0xffffff, depthWrite: false });
 const bg = new T.Mesh(new T.PlaneGeometry(1, 1), bgMat); bg.renderOrder = -10; scene.add(bg);
 /* twinkling stars at middle depth */
 const starMat = new T.ShaderMaterial({
-  uniforms: { time: { value: 0 }, px: { value: 1 } },
-  vertexShader: `attribute float size; attribute float phase; varying vec3 vC; varying float vT; uniform float time; uniform float px;
+  uniforms: { time: { value: 0 }, px: { value: 1 }, spAvg: { value: 0 } },
+  /* stars also sparkle once in a while: for ~1.1 s one flashes with long thin rays. spAvg = average seconds between two sparkles of one star (0 = off; Settings: "Star sparkles") */
+  vertexShader: `attribute float size; attribute float phase; varying vec3 vC; varying float vT; varying float vF; varying float vR; uniform float time; uniform float px; uniform float spAvg;
     void main(){ vC = color; vT = 0.55 + 0.45 * sin(time * (0.8 + phase * 0.25) + phase * 6.28);
-      vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv; gl_PointSize = size * px; }`,
-  fragmentShader: `varying vec3 vC; varying float vT; void main(){ vec2 d = gl_PointCoord - 0.5; float r = length(d) * 2.0;
+      float period = max(1.2, spAvg * (0.6 + fract(phase * 7.31) * 0.8)), u = mod(time + phase * 97.0, period) / 1.1;
+      vF = (spAvg > 0.0 && u < 1.0) ? pow(sin(3.14159 * u), 2.0) : 0.0; vR = u < 1.0 ? u * 0.35 : 0.0;
+      vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv; gl_PointSize = size * px * (1.0 + vF * 14.0); }`,
+  fragmentShader: `varying vec3 vC; varying float vT; varying float vF; varying float vR; void main(){ vec2 d0 = gl_PointCoord - 0.5;
+    vec2 d = d0 * (1.0 + vF * 14.0);   /* the star itself keeps its normal size inside the bigger sparkle sprite */
+    float r = length(d) * 2.0;
     float a = smoothstep(1.0, 0.0, r); a *= a; float cross = max(0.0, 1.0 - abs(d.x) * 14.0) + max(0.0, 1.0 - abs(d.y) * 14.0);
-    gl_FragColor = vec4(vC * (a + cross * a * 0.25) * vT, 1.0); }`,
+    vec3 c = vC * (a + cross * a * 0.25) * vT;
+    if (vF > 0.0) {
+      float cs = cos(vR), sn = sin(vR); vec2 q = vec2(cs * d0.x - sn * d0.y, sn * d0.x + cs * d0.y), qd = vec2(q.x + q.y, q.x - q.y) * 0.7071;
+      float R = length(d0) * 2.0, fade = max(0.0, 1.0 - R);
+      float rays = max(0.0, 1.0 - abs(q.y) * 70.0) + max(0.0, 1.0 - abs(q.x) * 70.0);
+      float diag = (max(0.0, 1.0 - abs(qd.y) * 120.0) + max(0.0, 1.0 - abs(qd.x) * 120.0)) * max(0.0, 1.0 - R * 2.2);
+      float halo = exp(-R * R * 30.0) + exp(-R * R * 8.0) * 0.35;
+      c += vec3(0.85, 0.92, 1.0) * vF * (rays * fade * fade * 2.2 + diag * 1.1 + halo * 1.6);
+    }
+    gl_FragColor = vec4(c, 1.0); }`,
   vertexColors: true, transparent: true, blending: T.AdditiveBlending, depthWrite: false
 });
 const stars = new T.Points(new T.BufferGeometry(), starMat); stars.renderOrder = -9; stars.frustumCulled = false; scene.add(stars);
@@ -503,8 +520,9 @@ function buildStars() {
   const g2 = new T.BufferGeometry();
   g2.setAttribute('position', new T.BufferAttribute(pos, 3)); g2.setAttribute('color', new T.BufferAttribute(col, 3));
   g2.setAttribute('size', new T.BufferAttribute(size, 1)); g2.setAttribute('phase', new T.BufferAttribute(ph, 1));
-  stars.geometry = g2;
+  stars.geometry = g2; setSpark();
 }
+const setSpark = () => { starMat.uniforms.spAvg.value = CFG.sparkle > 0 ? (stars.geometry.attributes.position.count * 60) / CFG.sparkle : 0; };
 
 /* the Sun: boiling surface (moving noise), darker redder edge, corona glow */
 const sunMat = new T.ShaderMaterial({
@@ -1398,7 +1416,7 @@ function renderSlots() {
 /* ---------- settings panel ---------- */
 const cfgEl = document.getElementById('cfg');
 const every = v => (v <= 0 ? L('Off', 'ปิด') : v < 60 ? v + L(' s', ' วินาที') : (v % 60 ? (v / 60).toFixed(1) : v / 60) + L(' min', ' นาที'));
-const fmt = { stars: v => '×' + v, bright: v => Math.round(v * 100) + '%', maxShips: v => v, planetScale: v => Math.round(v * 100) + '%', shipScale: v => Math.round(v * 100) + '%', idleSec: v => v + L(' s', ' วินาที'), playSec: v => every(v), demoShips: v => (v ? v : L('None', 'ไม่มี')), soundVol: v => Math.round(v * 100) + '%', meteorEvery: every, flareEvery: every, holeEvery: every };
+const fmt = { sparkle: v => (v ? v + L(' / min', ' ครั้ง/นาที') : L('Off', 'ปิด')), stars: v => '×' + v, bright: v => Math.round(v * 100) + '%', maxShips: v => v, planetScale: v => Math.round(v * 100) + '%', shipScale: v => Math.round(v * 100) + '%', idleSec: v => v + L(' s', ' วินาที'), playSec: v => every(v), demoShips: v => (v ? v : L('None', 'ไม่มี')), soundVol: v => Math.round(v * 100) + '%', meteorEvery: every, flareEvery: every, holeEvery: every };
 let lT;
 function applyCfg(key) {
   cfgEl.querySelectorAll('input[data-k]').forEach(i => { i.value = CFG[i.dataset.k]; });
@@ -1406,6 +1424,7 @@ function applyCfg(key) {
   cfgEl.querySelectorAll('[data-v]').forEach(b => { b.textContent = fmt[b.dataset.v](CFG[b.dataset.v]); });
   cfgEl.querySelectorAll('[data-a^="scr-"]').forEach(b => b.classList.toggle('on', b.dataset.a === 'scr-' + CFG.screens));
   if (!key || key === 'planetScale' || key === 'screens' || key === 'stars') { clearTimeout(lT); lT = setTimeout(layout, 120); }
+  if (!key || key === 'sparkle') setSpark();
   if (!key || key === 'shipScale') ships.forEach(s => s.setHeight(shipH()));
   Object.keys(EV).forEach(k => { if (!key || key === EV[k].cfg || key === EV[k].on) schedule(k); });
   SND.set({ on: !!CFG.soundOn, vol: CFG.soundVol, music: !!CFG.musicOn });
