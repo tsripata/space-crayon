@@ -785,6 +785,14 @@ function stopVoice() {
   if (SPEECH && guide && guide.mode === 'speech') SPEECH.cancel();
   guideEl.classList.remove('talking');
 }
+/* page hidden (other app, phone locked, LINE browser closed): pause the guide's voice, and carry on where it stopped on return */
+function guideAway(hidden) {
+  if (!guide) return;
+  if (guide.audio) { if (hidden) guide.audio.pause(); else if (CFG.soundOn && CFG.voiceOn && !guide.closeAt) guide.audio.play().catch(() => {}); }
+  else if (SPEECH && guide.mode === 'speech') { if (hidden) SPEECH.pause(); else SPEECH.resume(); }
+}
+document.addEventListener('visibilitychange', () => guideAway(document.hidden));
+addEventListener('pagehide', () => guideAway(true));
 function setLine(k) {
   if (!guide || k === guide.k) return; guide.k = k;
   [...gLines.children].forEach((li, j) => { li.classList.toggle('now', j === k - 1); li.classList.toggle('done', j < k - 1); });

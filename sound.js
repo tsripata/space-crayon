@@ -31,10 +31,21 @@ function apply() {
   if (st.on && st.music && ac.state === 'running') ambient();
 }
 function unlock() {
-  if (!st.on || !init()) return;
+  if (!st.on || document.hidden || !init()) return;
   if (ac.state === 'suspended') ac.resume().then(apply); else apply();
 }
 ['pointerdown', 'keydown', 'touchstart'].forEach(e => addEventListener(e, unlock, { passive: true }));
+/* Silence while the page is not on screen: another tab or app, the phone locked, or an in-app browser (LINE, Facebook)
+   closed but kept alive in the background. Suspending stops every sound and the music; it starts again on return. */
+let away = false;
+function sleep() { away = true; if (ac && ac.state === 'running') ac.suspend(); }
+function wake() {
+  if (!away) return; away = false;
+  if (ac && st.on && ac.state === 'suspended') ac.resume().then(apply, () => {});
+}
+document.addEventListener('visibilitychange', () => (document.hidden ? sleep() : wake()));
+addEventListener('pagehide', sleep);
+addEventListener('pageshow', () => { if (!document.hidden) wake(); });
 const ready = () => st.on && ac && ac.state === 'running';
 
 function chain(o) {
