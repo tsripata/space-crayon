@@ -39,16 +39,37 @@
   .lang button.on { background: var(--red); color: #fff; }
 
   header { text-align: center; margin-bottom: 22px; }
-  h1 { font-family: "Fredoka", "Mitr", sans-serif; font-weight: 700; font-size: clamp(36px, 8vw, 54px); line-height: 1.1; margin: 0 0 6px; color: var(--title); text-shadow: 0 0 28px rgba(255,91,79,.35); }
+  h1 { position: relative; display: inline-block; font-family: "Fredoka", "Mitr", sans-serif; font-weight: 700; font-size: clamp(40px, 9vw, 66px);
+    line-height: 1.15; margin: 0 0 12px; padding: 0 6px; color: var(--title); white-space: nowrap; }
+  html[lang="th"] h1 { font-size: clamp(27px, 7.4vw, 60px); }
+  /* crayon letters: each its own colour with waxy streaks, inside a white sticker outline */
+  .logo { display: inline-block; letter-spacing: .01em;
+    filter: drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff)
+            drop-shadow(0 7px 0 #2a2f6b) drop-shadow(0 10px 18px rgba(0,0,0,.45)); }
+  .logo .ch { display: inline-block; color: var(--c);
+    background: repeating-linear-gradient(112deg, rgba(255,255,255,.28) 0 1.5px, transparent 1.5px 5px), var(--c);
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+    transform: rotate(var(--r)) translateY(var(--y)); }
+  .logo .sp { display: inline-block; width: .28em; }
+  .rocket { display: inline-block; margin-left: .18em; animation: float 3s ease-in-out infinite; filter: drop-shadow(0 6px 10px rgba(0,0,0,.4)); }
+  @keyframes float { 0%, 100% { transform: translate(0, 0) rotate(0); } 50% { transform: translate(4px, -7px) rotate(6deg); } }
+  .scribble { position: absolute; left: 6%; right: 14%; bottom: -10px; width: 80%; height: 16px; overflow: visible; }
+  .scribble path { fill: none; stroke: var(--yellow); stroke-width: 5; stroke-linecap: round; opacity: .9; }
+  @media (prefers-reduced-motion: reduce) { .rocket { animation: none; } }
   .sub { margin: 0 auto; color: var(--muted); font-size: 18px; max-width: 30em; text-wrap: balance; }
   .pick { display: inline-block; margin-top: 12px; font: 600 15px "Fredoka", "Mitr", sans-serif; color: var(--ink);
     background: rgba(255,255,255,.06); border: 2px dashed rgba(255,210,26,.45); border-radius: 999px; padding: 6px 16px; }
 
   /* Desktop: picture on the left, title, steps and Start on the right */
   .card { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); background: #0a0f26; border-radius: var(--radius);
-    overflow: hidden; color: #fff; margin-bottom: 22px; border: 1px solid rgba(255,255,255,.1);
-    box-shadow: 0 14px 40px rgba(0,0,0,.45), 0 0 0 1px rgba(124,77,255,.08); transition: border-color .2s, box-shadow .2s; }
-  .card:hover { border-color: rgba(255,210,26,.35); box-shadow: 0 14px 40px rgba(0,0,0,.45), 0 0 30px rgba(255,210,26,.08); }
+    overflow: hidden; color: #fff; margin-bottom: 34px; border: 3px solid var(--accent);
+    box-shadow: 0 0 0 6px var(--accent-soft), 0 0 36px var(--accent-soft), 0 18px 44px rgba(0,0,0,.5);
+    transition: box-shadow .2s, transform .2s; }
+  .card:hover { transform: translateY(-2px); box-shadow: 0 0 0 6px var(--accent-soft), 0 0 52px var(--accent-glow), 0 22px 48px rgba(0,0,0,.55); }
+  /* each game has its own colour */
+  .card.fly { --accent: #45c4ff; --accent-soft: rgba(69,196,255,.14); --accent-glow: rgba(69,196,255,.32); }
+  .card.explore { --accent: #ffb020; --accent-soft: rgba(255,176,32,.14); --accent-glow: rgba(255,176,32,.32); }
+  .card h3 { color: var(--accent) !important; }
   .shot { position: relative; display: block; overflow: hidden; }
   .shot img { display: block; width: 100%; height: 100%; min-height: 100%; aspect-ratio: 16 / 9; object-fit: cover; transition: transform .25s; }
   .shot:hover img { transform: scale(1.03); }
@@ -82,10 +103,10 @@
     main { max-width: 980px; padding-top: 14px; }
     .top { top: 14px; }
     header { padding-top: 6px; margin-bottom: 16px; }
-    h1 { font-size: 42px; margin-bottom: 2px; }
+    h1, html[lang="th"] h1 { font-size: 50px; margin-bottom: 8px; }
     .sub { font-size: 16px; }
     .pick { display: none; }
-    .card { margin-bottom: 16px; }
+    .card { margin-bottom: 24px; }
     .info { padding: 16px 20px 16px 14px; gap: 10px; }
     .card h2 { font-size: 24px; }
     .how h3 { margin-bottom: 6px; }
@@ -119,12 +140,13 @@
   </div>
 
   <header>
-    <h1 data-en="Space Crayon 🚀" data-th="ยานอวกาศฝีมือหนู 🚀">Space Crayon 🚀</h1>
+    <h1><span class="logo" data-logo data-en="Space Crayon" data-th="ยานอวกาศฝีมือหนู">Space Crayon</span><span class="rocket" aria-hidden="true">🚀</span>
+      <svg class="scribble" viewBox="0 0 300 18" preserveAspectRatio="none" aria-hidden="true"><path d="M4 11 C 40 3, 70 15, 105 8 S 170 3, 205 10 S 265 15, 296 6" /></svg></h1>
     <p class="sub" data-en="A trip around our solar system, for young space explorers." data-th="ออกเดินทางรอบระบบสุริยะ สำหรับนักสำรวจอวกาศตัวน้อย">A trip around our solar system, for young space explorers.</p>
     <span class="pick" data-en="👇 Pick a game" data-th="👇 เลือกเกมที่อยากเล่น">👇 Pick a game</span>
   </header>
 
-  <section class="card">
+  <section class="card fly">
     <a class="shot" href="fly.html" tabindex="-1">
       <img data-src="fly" src="shots/fly-en.webp" alt="" width="1280" height="720">
       <div class="tags"><span class="tag" data-en="🧑‍🚀 1 pilot" data-th="🧑‍🚀 ผู้เล่น 1 คน">🧑‍🚀 1 pilot</span><span class="tag" data-en="🎮 Keyboard or joystick" data-th="🎮 คีย์บอร์ดหรือจอย">🎮 Keyboard or joystick</span></div>
@@ -146,7 +168,7 @@
     </div>
   </section>
 
-  <section class="card">
+  <section class="card explore">
     <a class="shot" href="explore.html" tabindex="-1">
       <img data-src="explore" src="shots/explore-en.webp" alt="" width="1280" height="720">
       <div class="tags"><span class="tag" data-en="👫 Up to 4 players" data-th="👫 เล่นพร้อมกันได้ 4 คน">👫 Up to 4 players</span><span class="tag" data-en="📷 Uses your drawing" data-th="📷 ใช้ภาพวาดของหนู">📷 Uses your drawing</span></div>
@@ -170,10 +192,31 @@
 
 </main>
 <script>
+/* split the title into letters (whole Thai clusters kept together), each in a crayon colour */
+function crayon(el) {
+  const text = el.textContent, COLORS = ['#ff4d4d', '#ff9f1c', '#ffd21a', '#5fd35f', '#3fb6ff', '#a06bff', '#ff6fb5'];
+  const parts = window.Intl && Intl.Segmenter ? [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(text)].map(s => s.segment) : [...text];
+  el.setAttribute('aria-label', text);
+  el.innerHTML = '';
+  let n = 0;
+  for (const p of parts) {
+    const s = document.createElement('span');
+    s.setAttribute('aria-hidden', 'true');
+    if (p === ' ') { s.className = 'sp'; } else {
+      s.className = 'ch'; s.textContent = p;
+      s.style.setProperty('--c', COLORS[n % COLORS.length]);
+      s.style.setProperty('--r', (n % 2 ? 4 : -4) * (n % 3 ? 1 : .5) + 'deg');
+      s.style.setProperty('--y', (n % 2 ? -2 : 2) + 'px');
+      n++;
+    }
+    el.appendChild(s);
+  }
+}
 (() => {
   const set = l => {
     document.documentElement.lang = l;
     document.querySelectorAll('[data-en]').forEach(e => { const t = e.dataset[l]; if (e.hasAttribute('data-html')) e.innerHTML = t; else e.textContent = t; });
+    crayon(document.querySelector('[data-logo]'));
     document.querySelectorAll('img[data-src]').forEach(i => { i.src = `shots/${i.dataset.src}-${l}.webp`; });
     document.querySelectorAll('a.shot, a.go').forEach(a => { a.href = a.getAttribute('href').split('?')[0] + '?lang=' + l; });
     document.querySelectorAll('.lang button').forEach(b => b.classList.toggle('on', b.dataset.l === l));
