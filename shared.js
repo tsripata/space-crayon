@@ -710,5 +710,21 @@ function setupShipInput(onShip, o = {}) {
   return { toast, bar, fullscreen: bFs.onclick, snap, grab, camStart, camStop, setLang };
 }
 
+/* ---------- tiny FPS readout (right edge, updated twice a second) ---------- */
+(function fpsMeter() {
+  if (typeof document === 'undefined') return;
+  const el = document.createElement('div');
+  el.style.cssText = 'position:fixed;right:6px;top:54px;z-index:50;pointer-events:none;font:600 10px/1 monospace;color:rgba(255,255,255,.35);';
+  const add = () => document.body.appendChild(el);
+  document.body ? add() : addEventListener('DOMContentLoaded', add);
+  let n = 0, t0 = performance.now();
+  const tick = now => {
+    n++;
+    if (now - t0 >= 500) { el.textContent = Math.round(n * 1000 / (now - t0)) + ' fps'; n = 0; t0 = now; }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+})();
+
 G.SpaceCrayon = { TAU, clamp, lerp, smooth, hex, mix, rng, Noise, glow, drawGlow, planetTexture, Sphere, makeSpaceBackground, makeTwinklers, drawTwinklers, Particles, kidShip, extractDrawing, cropAlpha, Ship, setupShipInput, KID_COLORS, canvas };
 })(window);
