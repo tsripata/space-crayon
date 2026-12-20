@@ -780,8 +780,27 @@ let gbVoice = null;
 const butler = () => LANG === 'en' && CFG.voice === 'butler';
 const langVoice = () => (LANG === 'th' ? thVoice : butler() ? (gbVoice || enVoice) : enVoice);
 if (SPEECH) { pickVoice(); SPEECH.addEventListener?.('voiceschanged', pickVoice); }
+/* Phones (iOS above all) only let a sound element play from code if that same element was first started by a tap,
+   and the first spoken line must come from a tap too. The guide starts by itself when the ship arrives, not on a tap,
+   so one shared element is started (silently) on the first tap and reused for every planet, and speech is woken then too.
+   A guide that was still refused waits in text mode and starts talking on the next tap. */
+const voiceEl = new Audio(); voiceEl.preload = 'auto';
+const SILENT = 'data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==';
+let voiceUnlocked = false;
+function unlockVoice() {
+  const retry = guide && guide.blocked && !guide.closeAt;
+  if (!voiceUnlocked) {
+    voiceUnlocked = true;
+    if (SPEECH && !retry) { try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; SPEECH.speak(u); } catch (_) {} }
+    /* a guide that is talking already proves the element plays; a refused one is started for real just below */
+    if (!retry && !(guide && guide.audio === voiceEl)) { voiceEl.src = SILENT; voiceEl.play().catch(e => { if (e && e.name === 'NotAllowedError') voiceUnlocked = false; }); }
+  }
+  if (retry) openGuide(guide.p);
+}
+['pointerup', 'touchend', 'click', 'keydown'].forEach(e => addEventListener(e, unlockVoice, { capture: true, passive: true }));
 function stopVoice() {
   if (guide && guide.audio) { guide.audio.onended = guide.audio.onerror = null; guide.audio.pause(); guide.audio = null; }
+  if (guide && guide.wait) { clearTimeout(guide.wait); guide.wait = 0; }
   if (SPEECH && guide && guide.mode === 'speech') SPEECH.cancel();
   guideEl.classList.remove('talking');
 }
@@ -802,16 +821,29 @@ function speakFrom(k) {
   if (k >= guide.parts.length) return guideDone();
   const u = new SpeechSynthesisUtterance(guide.parts[k]), g = guide;
   u.lang = L('en-US', 'th-TH'); u.voice = langVoice(); u.rate = butler() ? 0.92 : 0.95; u.pitch = butler() ? 0.85 : 1.08; u.volume = CFG.soundVol;
-  u.onstart = () => { if (guide === g) { setLine(k); guideEl.classList.add('talking'); } };
+  /* a refused first line either reports 'not-allowed' or (iOS) never starts: both wait for the next tap */
+  const refused = () => { if (guide === g && g.mode === 'speech' && !g.spoke) { SPEECH.cancel(); textMode(L('Tap to hear the guide', 'แตะเพื่อฟังไกด์')); g.blocked = true; } };
+  if (k === 0) { clearTimeout(g.wait); g.wait = setTimeout(refused, 2500); }
+  u.onstart = () => { if (guide === g) { g.spoke = true; setLine(k); guideEl.classList.add('talking'); } };
   u.onend = () => { if (guide === g) speakFrom(k + 1); };
-  u.onerror = e => { if (guide === g && e.error !== 'interrupted' && e.error !== 'canceled') textMode(); };
+  u.onerror = e => { if (guide !== g || e.error === 'interrupted' || e.error === 'canceled') return; if (e.error === 'not-allowed') refused(); else textMode(); };
   SPEECH.speak(u);
 }
-function trySpeech() {
+function trySpeech(blocked) {
   if (!guide || guide.mode !== 'mp3') return;
-  guide.audio = null;
-  if (SPEECH && langVoice() && navigator.userActivation?.hasBeenActive !== false) { guide.mode = 'speech'; SPEECH.cancel(); speakFrom(0); }
-  else textMode(SPEECH && !langVoice() ? L('Read along', 'อ่านตามได้เลย') : '');
+  const g = guide; g.audio = null;
+  /* on a first visit the browser may still be loading its voices: give it a moment before giving up on speech */
+  if (SPEECH && !langVoice() && !SPEECH.getVoices().length && !g.waited) {
+    g.waited = true;
+    const go = () => { SPEECH.removeEventListener?.('voiceschanged', go); clearTimeout(g.wait); g.wait = 0; if (guide === g) trySpeech(blocked); };
+    SPEECH.addEventListener?.('voiceschanged', go); g.wait = setTimeout(go, 1500);
+    return;
+  }
+  if (SPEECH && langVoice() && navigator.userActivation?.hasBeenActive !== false) { g.mode = 'speech'; SPEECH.cancel(); speakFrom(0); }
+  else {
+    textMode(SPEECH && !langVoice() ? L('Read along', 'อ่านตามได้เลย') : blocked ? L('Tap to hear the guide', 'แตะเพื่อฟังไกด์') : '');
+    g.blocked = !!blocked;
+  }
 }
 function openGuide(p) {
   const G = GUIDE[p.key]; if (!G) return;
@@ -827,10 +859,12 @@ function openGuide(p) {
   guide = { p, parts, ends, k: -1, t: 0, mode: 'mp3', closeAt: 0 };
   setLine(0);
   if (!CFG.voiceOn || !CFG.soundOn) return textMode();
-  const a = new Audio(LANG === 'th' ? `audio/th/${p.key}.mp3` : `audio/en/${butler() ? 'butler' : 'zoe'}/${p.key}.mp3`), g = guide; a.volume = CFG.soundVol; g.audio = a;
+  const a = voiceEl, g = guide;
+  a.src = LANG === 'th' ? `audio/th/${p.key}.mp3` : `audio/en/${butler() ? 'butler' : 'zoe'}/${p.key}.mp3`; a.volume = CFG.soundVol; g.audio = a;
   a.onended = () => { if (guide === g) guideDone(); };
   a.onerror = () => { if (guide === g) trySpeech(); };
-  a.play().then(() => { if (guide === g) guideEl.classList.add('talking'); }).catch(() => { if (guide === g && g.audio === a) { a.onerror = null; trySpeech(); } });
+  a.play().then(() => { if (guide === g) guideEl.classList.add('talking'); })
+    .catch(e => { if (guide === g && g.audio === a) { a.onerror = null; trySpeech(e && e.name === 'NotAllowedError'); } });
 }
 function closeGuide() {
   if (!guide) return;
