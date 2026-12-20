@@ -137,6 +137,8 @@
   <label><span data-t="idleSec"></span> <b data-v="idleSec"></b><input type="range" data-k="idleSec" min="5" max="120" step="5"></label>
   <label><span data-t="stars"></span> <b data-v="stars"></b><input type="range" data-k="stars" min="0.25" max="5" step="0.25"></label>
   <p data-t="starsP"></p>
+  <label><span data-t="sparkle"></span> <b data-v="sparkle"></b><input type="range" data-k="sparkle" min="0" max="120" step="5"></label>
+  <p data-t="sparkleP"></p>
   <h4 data-t="sound"></h4>
   <div class="ev" data-ev="sound"><span class="evhead"><label class="sw"><input type="checkbox" data-on="soundOn"><i></i></label><span data-t="allSound"></span><b data-v="soundVol"></b></span>
     <label class="evrow"><span data-t="volume"></span><input type="range" data-k="soundVol" min="0.05" max="1" step="0.05"></label></div>
@@ -190,6 +192,7 @@ const STR = {
   demoShips: ['Sample ships at start', 'ยานตัวอย่างตอนเริ่ม'], demoShipsP: ['Added once when the page opens; no more after that.', 'เพิ่มครั้งเดียวตอนเปิดหน้า หลังจากนั้นไม่เพิ่มอีก'],
   planetScale: ['Planet size', 'ขนาดดาวเคราะห์'], shipScale: ['Spaceship size', 'ขนาดยาน'], idleSec: ['Autopilot after no input', 'บินเองเมื่อไม่มีคนขับ'],
   stars: ['✨ Stars in the sky', '✨ จำนวนดาวบนท้องฟ้า'], starsP: ['More stars look great on a big projected wall.', 'ดาวเยอะ ๆ จะสวยมากบนจอโปรเจกเตอร์ใหญ่'],
+  sparkle: ['🌟 Star sparkles', '🌟 ดาวกะพริบวิบวับ'], sparkleP: ['How often a star flashes with a big sparkle, across the whole sky. Far left = off.', 'ความถี่ที่ดาวจะเปล่งประกายวิบวับทั่วท้องฟ้า เลื่อนไปซ้ายสุด = ปิด'],
   sound: ['Sound', 'เสียง'], allSound: ['🔊 All sound', '🔊 เสียงทั้งหมด'], volume: ['volume', 'ความดัง'], music: ['🎵 Background music', '🎵 เพลงพื้นหลัง'],
   soundP: ['Sound starts after the first click or key press (a browser rule).', 'เสียงจะเริ่มหลังคลิกหรือกดปุ่มครั้งแรก (เป็นกฎของเบราว์เซอร์)'],
   spaceEvents: ['Space events', 'เหตุการณ์ในอวกาศ'], meteor: ['Meteor shower', 'ฝนดาวตก'], flare: ['Solar flare', 'พายุสุริยะ'], hole: ['Black hole', 'หลุมดำ'],
@@ -216,7 +219,7 @@ function setLang(l) { LANG = okLang(l) || 'en'; try { sessionStorage.setItem(LAN
 
 /* ---------- settings (saved in this browser) ---------- */
 const CFG_KEY = 'spaceCrayon.explore.v1';
-const DEF = { maxShips: 20, playSec: 120, planetScale: 1, shipScale: 1, idleSec: 20, meteorEvery: 90, flareEvery: 120, holeEvery: 180, demoShips: 3, stars: 1, meteorOn: 0, flareOn: 1, holeOn: 0, soundOn: 1, soundVol: 0.7, musicOn: 1 };
+const DEF = { maxShips: 20, playSec: 120, planetScale: 1, shipScale: 1, idleSec: 20, meteorEvery: 90, flareEvery: 120, holeEvery: 180, demoShips: 3, stars: 1, sparkle: 30, meteorOn: 0, flareOn: 1, holeOn: 0, soundOn: 1, soundVol: 0.7, musicOn: 1 };
 const CFG = { ...DEF };
 try { Object.assign(CFG, JSON.parse(localStorage.getItem(CFG_KEY) || '{}')); } catch (_) {}
 if (!CFG.evOff1) { CFG.meteorOn = 0; CFG.holeOn = 0; CFG.evOff1 = 1; }   /* meteor shower and black hole now start off, also for computers that saved them on before */
@@ -777,7 +780,7 @@ function loop(now) {
   parts.update(dt);
 
   ctx.drawImage(bg, 0, 0, W, H);
-  S.drawTwinklers(ctx, twk, time);
+  S.drawTwinklers(ctx, twk, time, CFG.sparkle);
   ctx.save(); ctx.strokeStyle = 'rgba(150,185,255,.09)'; ctx.lineWidth = 1;
   PL.forEach(p => { const lim = Math.asin(Math.min(0.98, (H * 0.62) / p.d)); ctx.beginPath(); ctx.arc(sx, sy, p.d, -lim, lim); ctx.stroke(); });
   ctx.restore();
@@ -878,7 +881,7 @@ function renderSlots() {
 /* ---------- settings panel ---------- */
 const cfgEl = document.getElementById('cfg');
 const every = v => (v <= 0 ? L('Off', 'ปิด') : v < 60 ? v + L(' s', ' วินาที') : (v % 60 ? (v / 60).toFixed(1) : v / 60) + L(' min', ' นาที'));
-const fmt = { stars: v => '×' + v, maxShips: v => v, planetScale: v => Math.round(v * 100) + '%', shipScale: v => Math.round(v * 100) + '%', idleSec: v => v + L(' s', ' วินาที'), playSec: v => every(v), demoShips: v => (v ? v : L('None', 'ไม่มี')), soundVol: v => Math.round(v * 100) + '%', meteorEvery: every, flareEvery: every, holeEvery: every };
+const fmt = { sparkle: v => (v ? v + L(' / min', ' ครั้ง/นาที') : L('Off', 'ปิด')), stars: v => '×' + v, maxShips: v => v, planetScale: v => Math.round(v * 100) + '%', shipScale: v => Math.round(v * 100) + '%', idleSec: v => v + L(' s', ' วินาที'), playSec: v => every(v), demoShips: v => (v ? v : L('None', 'ไม่มี')), soundVol: v => Math.round(v * 100) + '%', meteorEvery: every, flareEvery: every, holeEvery: every };
 let lT;
 function applyCfg(key) {
   cfgEl.querySelectorAll('input[data-k]').forEach(i => { i.value = CFG[i.dataset.k]; });

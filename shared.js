@@ -281,13 +281,35 @@ function makeSpaceBackground(W, H, seed, o = {}) {
   return c;
 }
 function makeTwinklers(W, H, n, seed) {
-  const r = rng(seed || 3), a = [];
-  for (let i = 0; i < n; i++) a.push({ x: r() * W, y: r() * H, s: 1 + r() * 2.2, p: r() * TAU, f: 0.6 + r() * 2, c: r() < 0.6 ? '#ffffff' : '#bcd2ff' });
+  const r = rng(seed || 3), r2 = rng((seed || 3) + 101), a = [];
+  for (let i = 0; i < n; i++) a.push({ x: r() * W, y: r() * H, s: 1 + r() * 2.2, p: r() * TAU, f: 0.6 + r() * 2, c: r() < 0.6 ? '#ffffff' : '#bcd2ff',
+    sp: 0.6 + r2() * 0.8, so: r2() * 1000, sa: r2() * 0.5 });   /* sparkle: this star's own clock (sp = how much slower/faster than average) */
   return a;
 }
-function drawTwinklers(ctx, a, t) {
+const SPARK_LEN = 1.1;   /* seconds one sparkle lasts */
+/* one sparkle: a bright core with four long thin rays (and four short diagonal ones), turning a little as it fades */
+function drawSparkle(ctx, x, y, s, f, rot) {
+  drawGlow(ctx, '#ffffff', x, y, s * (3 + f * 10), f);
+  drawGlow(ctx, '#cfe0ff', x, y, s * (6 + f * 16), f * 0.5);
+  const L = s * (8 + f * 30), l = L * 0.4;
+  ctx.globalAlpha = f; ctx.lineCap = 'round';
+  for (let k = 0; k < 8; k++) {
+    const a = rot + k * Math.PI / 4, len = k % 2 ? l : L, ex = x + Math.cos(a) * len, ey = y + Math.sin(a) * len;
+    const g = ctx.createLinearGradient(x, y, ex, ey); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(200,220,255,0)');
+    ctx.strokeStyle = g; ctx.lineWidth = k % 2 ? 1.2 : 2.2;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(ex, ey); ctx.stroke();
+  }
+}
+/* rate = sparkles per minute across the whole sky (0 = none) */
+function drawTwinklers(ctx, a, t, rate = 0) {
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
-  for (const s of a) drawGlow(ctx, s.c, s.x, s.y, s.s * 2.2, 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(t * s.f + s.p)));
+  const avg = rate > 0 ? (a.length * 60) / rate : 0;   /* seconds between two sparkles of one star */
+  for (const s of a) {
+    drawGlow(ctx, s.c, s.x, s.y, s.s * 2.2, 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(t * s.f + s.p)));
+    if (!avg) continue;
+    const u = ((t + s.so) % Math.max(SPARK_LEN, avg * s.sp)) / SPARK_LEN;
+    if (u < 1) drawSparkle(ctx, s.x, s.y, s.s, Math.pow(Math.sin(Math.PI * u), 2), s.sa + u * 0.35);
+  }
   ctx.restore();
 }
 
