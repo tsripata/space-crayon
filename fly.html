@@ -242,7 +242,7 @@
   <div class="row"><button data-a="reset"><span class="en">Reset</span><span class="th">ค่าเริ่มต้น</span></button><button data-a="progress"><span class="en">Start over</span><span class="th">เริ่มใหม่</span></button><span></span><button class="big" data-a="close"><span class="en">Done</span><span class="th">เสร็จ</span></button></div>
 </div></div>
 <div class="flags" id="flags"><button data-flag="en" title="English">🇬🇧</button><button data-flag="th" title="ภาษาไทย">🇹🇭</button></div>
-<a class="back" id="backLink" href="start.html">← Space Crayon</a>
+<a class="back" id="backLink" href="./">← Space Crayon</a>
 <script src="shared.js"></script>
 <script src="sound.js"></script>
 <script src="vendor/three.min.js"></script>
@@ -853,7 +853,7 @@ gq('#gClose').onclick = closeGuide;
 function setLang(l) {
   LANG = l === 'th' ? 'th' : 'en';
   document.title = LANG === 'th' ? 'บินสำรวจอวกาศ — Space Crayon' : 'Galaxy Flight — Space Crayon';
-  { const back = document.getElementById('backLink'); if (back) back.href = 'start.html?lang=' + LANG; }
+  { const back = document.getElementById('backLink'); if (back) back.href = './?lang=' + LANG; }
   document.documentElement.lang = LANG;
   document.getElementById('seenLbl').textContent = L('Planets explored', 'สำรวจแล้ว');
   PL.forEach((p, i) => { p.chip.innerHTML = `<i></i>${pn(p)}<kbd>${i + 1}</kbd>`; p.chip.title = L(`Autopilot to ${p.en}`, `บินอัตโนมัติไป${p.th}`) + ` (${i + 1})`; });

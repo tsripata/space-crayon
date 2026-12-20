@@ -153,7 +153,7 @@
   </div>
   <div class="tip"><kbd>←</kbd> <kbd>→</kbd> choose · เลือก &nbsp; <kbd>Enter</kbd> start · เริ่ม &nbsp; <span id="langCount"></span></div>
 </div>
-<a class="back" id="backLink" href="start.html">← Space Crayon</a>
+<a class="back" id="backLink" href="./">← Space Crayon</a>
 <script src="shared.js"></script>
 <script src="planets/planets.js"></script>
 <script src="sound.js"></script>
@@ -197,7 +197,7 @@ function applyLang() {
   if (typeof picking !== 'undefined' && picking) drawPickBtns();
   if (typeof renderSlots === 'function') { slotsHTML = ''; renderSlots(); }
   if (typeof applyCfg === 'function') applyCfg('none');
-  const back = document.getElementById('backLink'); if (back) back.href = 'start.html?lang=' + LANG;
+  const back = document.getElementById('backLink'); if (back) back.href = './?lang=' + LANG;
 }
 function setLang(l) { LANG = okLang(l) || 'en'; try { sessionStorage.setItem(LANG_KEY, LANG); } catch (_) {} applyLang(); }
 
