@@ -1,7 +1,7 @@
 // Google Analytics (GA4). Paste your Measurement ID below (looks like "G-XXXXXXXXXX").
 // Until it is set, nothing is loaded or tracked.
 (function () {
-  var GA_MEASUREMENT_ID = 'G-XXXXXXXXXX';
+  var GA_MEASUREMENT_ID = 'G-LCV1N87JBD';
 
   if (!/^G-[A-Z0-9]+$/.test(GA_MEASUREMENT_ID) || GA_MEASUREMENT_ID === 'G-XXXXXXXXXX') return;
   // Don't count local testing.
