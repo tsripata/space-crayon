@@ -153,7 +153,6 @@
   <h4 data-t="gfx"></h4>
   <label><span data-t="bright"></span> <b data-v="bright"></b><input type="range" data-k="bright" min="0.7" max="1.8" step="0.05"></label>
   <p data-t="brightP"></p>
-  <div class="ev"><span class="evhead"><label class="sw"><input type="checkbox" data-on="bloom"><i></i></label><span data-t="glow"></span></span></div>
   <div class="ev"><span class="evhead"><label class="sw"><input type="checkbox" data-on="drift"><i></i></label><span data-t="drift"></span></span></div>
   <p class="stat" id="gfxStat"></p>
   <h4 data-t="sound"></h4>
@@ -219,7 +218,7 @@ const STR = {
   planetScale: ['Planet size', 'ขนาดดาวเคราะห์'], shipScale: ['Spaceship size', 'ขนาดยาน'], idleSec: ['Autopilot after no input', 'บินเองเมื่อไม่มีคนขับ'],
   stars: ['✨ Stars in the sky', '✨ จำนวนดาวบนท้องฟ้า'], starsP: ['More stars look great on a big projected wall.', 'ดาวเยอะ ๆ จะสวยมากบนจอโปรเจกเตอร์ใหญ่'],
   sparkle: ['🌟 Star sparkles', '🌟 ดาวกะพริบวิบวับ'], sparkleP: ['How often a star flashes with a big sparkle, across the whole sky. Far left = off.', 'ความถี่ที่ดาวจะเปล่งประกายวิบวับทั่วท้องฟ้า เลื่อนไปซ้ายสุด = ปิด'],
-  gfx: ['Graphics', 'ภาพ'], glow: ['✨ Glow around the Sun and bright things', '✨ แสงเรืองรองรอบดวงอาทิตย์และของที่สว่าง'], drift: ['🎥 Slow camera drift', '🎥 กล้องลอยช้าๆ'],
+  gfx: ['Graphics', 'ภาพ'], drift: ['🎥 Slow camera drift', '🎥 กล้องลอยช้าๆ'],
   sound: ['Sound', 'เสียง'], allSound: ['🔊 All sound', '🔊 เสียงทั้งหมด'], volume: ['volume', 'ความดัง'], music: ['🎵 Background music', '🎵 เพลงพื้นหลัง'],
   soundP: ['Sound starts after the first click or key press (a browser rule).', 'เสียงจะเริ่มหลังคลิกหรือกดปุ่มครั้งแรก (เป็นกฎของเบราว์เซอร์)'],
   spaceEvents: ['Space events', 'เหตุการณ์ในอวกาศ'], meteor: ['Meteor shower', 'ฝนดาวตก'], flare: ['Solar flare', 'พายุสุริยะ'], hole: ['Black hole', 'หลุมดำ'],
@@ -247,7 +246,7 @@ function setLang(l) { LANG = okLang(l) || 'en'; try { sessionStorage.setItem(LAN
 
 /* ---------- settings (saved in this browser; separate from the classic page) ---------- */
 const CFG_KEY = 'spaceCrayon.explore3d.v1';
-const DEF = { bright: 1.15, maxShips: 16, playSec: 120, planetScale: 1, shipScale: 1.2, idleSec: 20, meteorEvery: 90, flareEvery: 120, holeEvery: 180, demoShips: 3, stars: 1, sparkle: 30, meteorOn: 0, flareOn: 1, holeOn: 0, soundOn: 1, soundVol: 0.7, musicOn: 1, screens: 1, bloom: 1, drift: 1 };
+const DEF = { bright: 1.15, maxShips: 16, playSec: 120, planetScale: 1, shipScale: 1.2, idleSec: 20, meteorEvery: 90, flareEvery: 120, holeEvery: 180, demoShips: 3, stars: 1, sparkle: 30, meteorOn: 0, flareOn: 1, holeOn: 0, soundOn: 1, soundVol: 0.7, musicOn: 1, screens: 1, drift: 1 };
 const CFG = { ...DEF };
 try { Object.assign(CFG, JSON.parse(localStorage.getItem(CFG_KEY) || '{}')); } catch (_) {}
 if (!CFG.evOff1) { CFG.meteorOn = 0; CFG.holeOn = 0; CFG.evOff1 = 1; }   /* meteor shower and black hole now start off, also for computers that saved them on before */
@@ -303,19 +302,17 @@ const chipsEl = document.getElementById('chips'), countEl = document.getElementB
 PL.forEach(p => { const c = document.createElement('div'); c.className = 'chip on'; c.style.setProperty('--c', p.c); c.innerHTML = `<i></i>${L(p.en, p.th)}`; chipsEl.appendChild(c); p.chip = c; p.visits = 0; });
 
 /* ======================================================================
-   3D renderer, camera and glow
+   3D renderer and camera
    ====================================================================== */
 renderer.outputColorSpace = T.SRGBColorSpace;
 renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
 const scene = new T.Scene();
 let FOV = 30; const camera = new T.PerspectiveCamera(FOV, 1, 20, 200000);
-/* render into a multisampled HDR target so edges stay smooth and bright things can glow */
+/* render into a multisampled HDR target so edges stay smooth */
 const rt = new T.WebGLRenderTarget(16, 16, { type: T.HalfFloatType, samples: 4 });
 const composer = new T.EffectComposer(renderer, rt);
 composer.addPass(new T.RenderPass(scene, camera));
-const bloom = new T.UnrealBloomPass(new T.Vector2(256, 256), 0.4, 0.12, 0.92);
-composer.addPass(bloom);
-/* the black hole is drawn after the glow step (still with the scene's depth), so its middle stays truly black */
+/* the black hole is drawn in its own pass (still with the scene's depth), so its middle stays truly black */
 const holeScene = new T.Scene(), holePass = new T.RenderPass(holeScene, camera);
 holePass.clear = false; holePass.clearDepth = false; holePass.enabled = false;
 composer.addPass(holePass);
@@ -332,7 +329,6 @@ function setRes() {
   const pr = Math.min(window.devicePixelRatio || 1, 2) * RS;
   renderer.setPixelRatio(pr); renderer.setSize(W, H, false);
   composer.setPixelRatio(pr); composer.setSize(W, H);
-  bloom.resolution.set(W * pr / 2, H * pr / 2);
   partMat.uniforms.px.value = pr; starMat.uniforms.px.value = pr;
 }
 
@@ -1332,7 +1328,7 @@ function loop(now) {
   else { camX *= 0.95; camY *= 0.95; }
   camera.position.set(camX, camY, CAM_D);
   syncScene(dt);
-  bloom.enabled = !!CFG.bloom; renderer.toneMappingExposure = CFG.bright;
+  renderer.toneMappingExposure = CFG.bright;
   composer.render();
 
   /* overlays */

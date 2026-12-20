@@ -9,7 +9,7 @@ const st = { on: true, vol: 0.7, music: true };
 function init() {
   if (ac) return true;
   const AC = G.AudioContext || G.webkitAudioContext; if (!AC) return false;
-  /* 'playback' asks the browser for a bigger sound buffer. The 3D page, bloom and the webcam keep the computer busy, and with
+  /* 'playback' asks the browser for a bigger sound buffer. The 3D page and the webcam keep the computer busy, and with
      the small default buffer the sound runs dry for a moment, which is heard as crackling. The extra delay is too small to notice. */
   try { ac = new AC({ latencyHint: 'playback' }); } catch (_) { ac = new AC(); }
   const comp = ac.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4;
