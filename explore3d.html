@@ -146,6 +146,8 @@
   <p data-t="brightP"></p>
   <div class="ev"><span class="evhead"><label class="sw"><input type="checkbox" data-on="bloom"><i></i></label><span data-t="glow"></span></span></div>
   <div class="ev"><span class="evhead"><label class="sw"><input type="checkbox" data-on="drift"><i></i></label><span data-t="drift"></span></span></div>
+  <div class="ev"><span class="evhead"><label class="sw"><input type="checkbox" data-on="lite"><i></i></label><span data-t="lite"></span></span></div>
+  <p data-t="liteP"></p>
   <p class="stat" id="gfxStat"></p>
   <h4 data-t="sound"></h4>
   <div class="ev" data-ev="sound"><span class="evhead"><label class="sw"><input type="checkbox" data-on="soundOn"><i></i></label><span data-t="allSound"></span><b data-v="soundVol"></b></span>
@@ -207,6 +209,7 @@ const STR = {
   playSec: ['Play time per kid', 'เวลาเล่นต่อคน'], playSecP: ['After this the ship flies by itself and the next kid can take that number.', 'หมดเวลาแล้วยานจะบินเอง และคนต่อไปกดเลขนั้นได้'],
   demoShips: ['Sample ships at start', 'ยานตัวอย่างตอนเริ่ม'], demoShipsP: ['Added once when the page opens; no more after that.', 'เพิ่มครั้งเดียวตอนเปิดหน้า หลังจากนั้นไม่เพิ่มอีก'],
   planetScale: ['Planet size', 'ขนาดดาวเคราะห์'], shipScale: ['Spaceship size', 'ขนาดยาน'], idleSec: ['Autopilot after no input', 'บินเองเมื่อไม่มีคนขับ'],
+  lite: ['🪶 Light mode', '🪶 โหมดประหยัด'], liteP: ['About 30 frames per second and less detail, so the computer works less hard. Try it if the speakers crackle or the computer gets hot.', 'ประมาณ 30 ภาพต่อวินาทีและรายละเอียดน้อยลง คอมพิวเตอร์จะทำงานน้อยลง ลองเปิดถ้าลำโพงมีเสียงแตกหรือเครื่องร้อน'],
   gfx: ['Graphics', 'ภาพ'], glow: ['✨ Glow around the Sun and bright things', '✨ แสงเรืองรองรอบดวงอาทิตย์และของที่สว่าง'], drift: ['🎥 Slow camera drift', '🎥 กล้องลอยช้าๆ'],
   sound: ['Sound', 'เสียง'], allSound: ['🔊 All sound', '🔊 เสียงทั้งหมด'], volume: ['volume', 'ความดัง'], music: ['🎵 Background music', '🎵 เพลงพื้นหลัง'],
   soundP: ['Sound starts after the first click or key press (a browser rule).', 'เสียงจะเริ่มหลังคลิกหรือกดปุ่มครั้งแรก (เป็นกฎของเบราว์เซอร์)'],
@@ -234,7 +237,7 @@ function setLang(l) { LANG = okLang(l) || 'en'; try { sessionStorage.setItem(LAN
 
 /* ---------- settings (saved in this browser; separate from the classic page) ---------- */
 const CFG_KEY = 'spaceCrayon.explore3d.v1';
-const DEF = { bright: 1.15, maxShips: 16, playSec: 120, planetScale: 1, shipScale: 1.2, idleSec: 20, meteorEvery: 90, flareEvery: 120, holeEvery: 180, demoShips: 3, meteorOn: 0, flareOn: 1, holeOn: 0, soundOn: 1, soundVol: 0.7, musicOn: 1, screens: 1, bloom: 1, drift: 1 };
+const DEF = { bright: 1.15, maxShips: 16, playSec: 120, planetScale: 1, shipScale: 1.2, idleSec: 20, meteorEvery: 90, flareEvery: 120, holeEvery: 180, demoShips: 3, meteorOn: 0, flareOn: 1, holeOn: 0, soundOn: 1, soundVol: 0.7, musicOn: 1, screens: 1, bloom: 1, drift: 1, lite: 0 };
 const CFG = { ...DEF };
 try { Object.assign(CFG, JSON.parse(localStorage.getItem(CFG_KEY) || '{}')); } catch (_) {}
 if (!CFG.evOff1) { CFG.meteorOn = 0; CFG.holeOn = 0; CFG.evOff1 = 1; }   /* meteor shower and black hole now start off, also for computers that saved them on before */
@@ -775,6 +778,7 @@ function layout() {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   RS_MAX = Math.min(1, Math.sqrt(4.2e6 / (W * H * dpr * dpr)));
   const qs = parseFloat(Q.get('res')); if (qs > 0) RS_MAX = clamp(qs, 0.3, 1.5);
+  if (CFG.lite) RS_MAX = Math.min(RS_MAX, 0.6);   /* light mode: fewer pixels to draw */
   RS = Math.min(RS || RS_MAX, RS_MAX); setRes();
   [fxc, hudc].forEach(c => { c.width = W * ODPR; c.height = H * ODPR; });
   fctx.setTransform(ODPR, 0, 0, ODPR, 0, 0); ctx.setTransform(ODPR, 0, 0, ODPR, 0, 0);
@@ -1263,7 +1267,7 @@ function syncScene(dt) {
 const manual = Q.get('step') === '1';
 let lastT = performance.now(), ftAvg = 16.7, resT = 0, upT = 0, holdUp = 0, fpsShow = Q.get('fps') === '1';
 function watchSpeed(raw, dt) {
-  if (manual) return; raw = Math.min(raw, 100);
+  if (manual || CFG.lite) return; raw = Math.min(raw, 100);
   ftAvg += (raw - ftAvg) * 0.05; resT += dt; holdUp = Math.max(0, holdUp - dt);
   if (resT < 1.5) return; resT = 0;
   if (ftAvg > 21 && RS > 0.45) { RS = Math.max(0.45, RS - 0.1); setRes(); holdUp = 30; upT = 0; }
@@ -1271,6 +1275,8 @@ function watchSpeed(raw, dt) {
   else upT = 0;
 }
 function loop(now) {
+  /* light mode: draw about 30 frames a second instead of 60 (or more), so the graphics chip works half as hard */
+  if (CFG.lite && !manual && now - lastT < 30) { requestAnimationFrame(loop); return; }
   const raw = now - lastT, dt = clamp(raw / 1000, 0, 0.05); lastT = now; time += dt; frame++;
   watchSpeed(raw, dt);
   PL.forEach(p => place(p, time));
@@ -1400,7 +1406,7 @@ function applyCfg(key) {
   cfgEl.querySelectorAll('input[data-on]').forEach(i => { i.checked = !!CFG[i.dataset.on]; const ev = i.closest('.ev'); if (ev) ev.classList.toggle('off', !i.checked); });
   cfgEl.querySelectorAll('[data-v]').forEach(b => { b.textContent = fmt[b.dataset.v](CFG[b.dataset.v]); });
   cfgEl.querySelectorAll('[data-a^="scr-"]').forEach(b => b.classList.toggle('on', b.dataset.a === 'scr-' + CFG.screens));
-  if (!key || key === 'planetScale' || key === 'screens') { clearTimeout(lT); lT = setTimeout(layout, 120); }
+  if (!key || key === 'planetScale' || key === 'screens' || key === 'lite') { clearTimeout(lT); lT = setTimeout(layout, 120); }
   if (!key || key === 'shipScale') ships.forEach(s => s.setHeight(shipH()));
   Object.keys(EV).forEach(k => { if (!key || key === EV[k].cfg || key === EV[k].on) schedule(k); });
   SND.set({ on: !!CFG.soundOn, vol: CFG.soundVol, music: !!CFG.musicOn });
