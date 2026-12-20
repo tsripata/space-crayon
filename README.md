@@ -1,4 +1,4 @@
-# Space Crayon 🚀 · ยานอวกาศฝีมือหนู
+# Space Crayon 🚀 · สเปซเครยอน
 
 Kids draw and colour a spaceship on paper, hold it up to the camera (or snap a photo), and the app cuts out the ship and flies it on the big screen. Made for classrooms, school fairs and kids' events: run it on any laptop connected to a projector or TV.
 
