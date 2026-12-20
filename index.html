@@ -97,6 +97,13 @@
   .how kbd { font: 700 12px "Nunito", sans-serif; background: rgba(255,210,26,.16); color: var(--yellow); border-radius: 6px; padding: 1px 6px; white-space: nowrap; }
 
   .nw { white-space: nowrap; }
+  /* Explore comes in two versions: pick one before pressing Start */
+  .ver { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .ver > span { font: 700 12px "Nunito", "Mitr", sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--yellow); }
+  html[lang="th"] .ver > span { letter-spacing: .02em; font-size: 14px; }
+  .ver .seg { display: flex; background: rgba(255,255,255,.06); border: 2px solid var(--line); border-radius: 999px; padding: 3px; }
+  .ver button { border: 0; background: none; font: 700 14px "Nunito", "Mitr", sans-serif; color: var(--muted); padding: 5px 13px; border-radius: 999px; cursor: pointer; }
+  .ver button.on { background: var(--accent); color: #1a1205; }
   main { position: relative; z-index: 1; }
   .top { position: absolute; top: 22px; right: 20px; margin: 0; }
   header { padding-top: 18px; }
@@ -173,8 +180,8 @@
   </section>
 
   <section class="card explore">
-    <a class="shot" href="explore.html" tabindex="-1">
-      <img data-src="explore" src="shots/explore-en.webp" alt="" width="1280" height="720">
+    <a class="shot" href="explore3d.html" tabindex="-1">
+      <img data-src="explore3d" src="shots/explore3d-en.webp" alt="" width="1280" height="720">
       <div class="tags"><span class="tag" data-en="👫 Up to 4 players" data-th="👫 เล่นพร้อมกันได้ 4 คน">👫 Up to 4 players</span><span class="tag" data-en="📷 Uses your drawing" data-th="📷 ใช้ภาพวาดของหนู">📷 Uses your drawing</span></div>
     </a>
     <div class="info">
@@ -182,6 +189,8 @@
         <h2 data-en="🪐 Explore the Solar System" data-th="🪐 สำรวจระบบสุริยะ">🪐 Explore the Solar System</h2>
         <p class="tagline" data-en="Your own drawing becomes a real spaceship." data-th="ภาพวาดของหนูกลายเป็นยานอวกาศจริงๆ">Your own drawing becomes a real spaceship.</p>
       </div>
+      <div class="ver" id="ver"><span data-en="Version" data-th="เวอร์ชัน">Version</span>
+        <div class="seg"><button data-v="2" class="on" data-en="2 · 3D ✨ new" data-th="2 · 3D ✨ ใหม่">2 · 3D ✨ new</button><button data-v="1" data-en="1 · Classic" data-th="1 · แบบเดิม">1 · Classic</button></div></div>
       <div class="how">
         <h3 data-en="How to play" data-th="วิธีเล่น">How to play</h3>
         <ol>
@@ -190,7 +199,7 @@
           <li><i>🚀</i><span data-en="Your ship appears! Fly it to the planets with friends." data-th="ยานของหนูโผล่มาแล้ว! บินไปเที่ยวดาวต่างๆ กับเพื่อน"></span></li>
         </ol>
       </div>
-      <a class="go" href="explore.html" data-en="Start" data-th="เริ่ม">Start</a>
+      <a class="go" href="explore3d.html" data-en="Start" data-th="เริ่ม">Start</a>
     </div>
   </section>
 
@@ -205,8 +214,20 @@
     document.querySelectorAll('.lang button').forEach(b => b.classList.toggle('on', b.dataset.l === l));
   };
   document.querySelectorAll('.lang button').forEach(b => b.onclick = () => set(b.dataset.l));
+  /* Explore version 1 (classic 2D) or 2 (3D); the choice is remembered, and both games can switch from their ⚙️ Settings too */
+  const card = document.querySelector('.card.explore'), KEY = 'spaceCrayon.exploreVer';
+  const ver = v => {
+    const page = v === '1' ? 'explore.html' : 'explore3d.html', img = card.querySelector('img');
+    img.dataset.src = v === '1' ? 'explore' : 'explore3d'; img.src = `shots/${img.dataset.src}-${document.documentElement.lang}.webp`;
+    card.querySelectorAll('a.shot, a.go').forEach(a => { a.href = page + '?' + (a.getAttribute('href').split('?')[1] || ''); });
+    card.querySelectorAll('#ver button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+    try { localStorage.setItem(KEY, v); } catch (_) {}
+  };
+  card.querySelectorAll('#ver button').forEach(b => b.onclick = () => ver(b.dataset.v));
   /* English unless the link asks for Thai (?lang=th); a choice from an earlier visit is not reused */
   set(new URLSearchParams(location.search).get('lang') === 'th' ? 'th' : 'en');
+  let v0 = null; try { v0 = localStorage.getItem(KEY); } catch (_) {}
+  ver(v0 === '1' ? '1' : '2');
 })();
 </script>
 <script>

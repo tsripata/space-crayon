@@ -119,6 +119,8 @@
   <h3>⚙️ <span data-t="settings"></span></h3>
   <label><span data-t="language"></span></label>
   <div class="langs"><button data-a="lang-en">🇬🇧 English</button><button data-a="lang-th">🇹🇭 ภาษาไทย</button></div>
+  <label><span data-t="version"></span></label>
+  <div class="langs"><button data-a="ver-1" class="on" data-t="ver1"></button><button data-a="ver-2" data-t="ver2"></button></div>
   <label><span data-t="maxShips"></span> <b data-v="maxShips"></b><input type="range" data-k="maxShips" min="1" max="40" step="1"></label>
   <p data-t="maxShipsP"></p>
   <label><span data-t="playSec"></span> <b data-v="playSec"></b><input type="range" data-k="playSec" min="30" max="600" step="30"></label>
@@ -174,6 +176,7 @@ const STR = {
   explored: ['Planets explored', 'สำรวจแล้ว'], explorers: ['explorers', 'นักสำรวจ'],
   pickH: ['Who will fly this ship?', 'ใครจะขับยานลำนี้?'], pickP: ['Press <b>1–4</b> or a controller button · <b>5</b> = autopilot', 'กด <b>1–4</b> หรือปุ่มบนจอย · <b>5</b> = บินเอง'],
   settings: ['Settings', 'ตั้งค่า'], language: ['Language', 'ภาษา'],
+  version: ['Version', 'เวอร์ชัน'], ver1: ['1 · Classic 2D', '1 · แบบเดิม 2D'], ver2: ['2 · 3D (new)', '2 · 3D (ใหม่)'],
   maxShips: ['Max autopilot ships', 'ยานบินเองสูงสุด'], maxShipsP: ['Ships a player is flying don\'t count. When full, the oldest autopilot ship leaves.', 'ยานที่มีคนขับไม่นับ เมื่อเต็ม ยานบินเองลำที่เก่าที่สุดจะหายไป'],
   playSec: ['Play time per kid', 'เวลาเล่นต่อคน'], playSecP: ['After this the ship flies by itself and the next kid can take that number.', 'หมดเวลาแล้วยานจะบินเอง และคนต่อไปกดเลขนั้นได้'],
   demoShips: ['Sample ships at start', 'ยานตัวอย่างตอนเริ่ม'], demoShipsP: ['Added once when the page opens; no more after that.', 'เพิ่มครั้งเดียวตอนเปิดหน้า หลังจากนั้นไม่เพิ่มอีก'],
@@ -885,6 +888,7 @@ cfgEl.addEventListener('click', e => {
   const a = e.target.closest('[data-a]'); if (e.target === cfgEl) cfgEl.classList.remove('open'); if (!a) return;
   if (a.dataset.a === 'close') cfgEl.classList.remove('open');
   if (a.dataset.a.startsWith('lang-')) setLang(a.dataset.a.slice(5));
+  if (a.dataset.a === 'ver-2') { try { localStorage.setItem('spaceCrayon.exploreVer', '2'); } catch (_) {} location.href = 'explore3d.html?lang=' + LANG; }
   if (a.dataset.a.startsWith('try-')) { cfgEl.classList.remove('open'); endEvents(); startEvent(a.dataset.a.slice(4)); }
   if (a.dataset.a === 'reset') { Object.assign(CFG, DEF); saveCfg(); applyCfg(); }
   if (a.dataset.a === 'clear') { PLAYERS.forEach(unbind); ships.forEach(s => { if (s.leaving == null) { s.leaving = 1; puff(s, '#cfe3ff', 20); } }); updateCount(); }
