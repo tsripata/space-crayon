@@ -91,6 +91,10 @@
   .cfg .langs { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
   .cfg .langs button.on { background: #ff8c1a; border-color: #ff8c1a; color: #fff; }
   .cfg .stat { font: 600 13px "Rajdhani", sans-serif; color: #8a7f74; letter-spacing: .04em; }
+  .cfg .ctl { display: flex; align-items: center; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .cfg .ctl > b { width: 30px; height: 30px; border-radius: 50%; background: var(--c); color: #14182e; display: flex; align-items: center; justify-content: center; font-size: 16px; margin-right: 4px; }
+  .cfg .ctl button { font-size: 14px; padding: 6px 12px; }
+  .cfg .ctl button.on { background: #ff8c1a; border-color: #ff8c1a; color: #fff; }
   html[lang=th] .hud { letter-spacing: .04em; }
   /* top-right language switch, as on Galaxy Flight */
   .flags { position: fixed; right: 14px; top: 12px; z-index: 12; display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(10,14,32,.55); border: 1px solid rgba(255,255,255,.18); backdrop-filter: blur(6px); }
@@ -138,6 +142,9 @@
   <label><span data-t="screens"></span></label>
   <div class="langs"><button data-a="scr-1" data-t="screens1"></button><button data-a="scr-2" data-t="screens2"></button></div>
   <p data-t="screensP"></p>
+  <label><span data-t="controls"></span></label>
+  <div id="ctls"></div>
+  <p data-t="controlsP"></p>
   <label><span data-t="maxShips"></span> <b data-v="maxShips"></b><input type="range" data-k="maxShips" min="1" max="40" step="1"></label>
   <p data-t="maxShipsP"></p>
   <label><span data-t="playSec"></span> <b data-v="playSec"></b><input type="range" data-k="playSec" min="30" max="600" step="30"></label>
@@ -213,6 +220,7 @@ const STR = {
   bright: ['Brightness', 'ความสว่าง'], brightP: ['Turn it up when the room is not fully dark or the projector is weak.', 'เพิ่มขึ้นถ้าห้องไม่มืดสนิท หรือโปรเจกเตอร์ไม่สว่าง'],
   screens: ['Screens', 'จอภาพ'], screens1: ['🖥️ 1 screen', '🖥️ 1 จอ'], screens2: ['📽️📽️ 2 projectors / 2 walls', '📽️📽️ โปรเจกเตอร์ 2 จอ / 2 ผนัง'],
   screensP: ['For 2 projectors, make one browser window cover both (the full-screen button only fills one). The inner planets go on the left wall and the outer ones on the right, nothing sits on the corner, and the top bars move to the middle of each wall.', 'ถ้าใช้ 2 จอ ให้หน้าต่างเบราว์เซอร์เดียวคลุมทั้งสองจอ (ปุ่มเต็มจอจะเต็มแค่จอเดียว) ดาววงในอยู่ผนังซ้าย ดาววงนอกอยู่ผนังขวา ไม่มีอะไรทับมุมห้อง และแถบด้านบนจะย้ายไปอยู่กลางแต่ละผนัง'],
+  controls: ['⌨️ Keyboard controls', '⌨️ ปุ่มบังคับยาน'], controlsP: ['Pick which keys each player uses. If another player already has those keys, the two players swap.', 'เลือกปุ่มของผู้เล่นแต่ละคน ถ้ามีคนใช้ปุ่มชุดนั้นอยู่แล้ว ทั้งสองคนจะสลับปุ่มกัน'],
   maxShips: ['Max autopilot ships', 'ยานบินเองสูงสุด'], maxShipsP: ['Ships a player is flying don\'t count. When full, the oldest autopilot ship leaves.', 'ยานที่มีคนขับไม่นับ เมื่อเต็ม ยานบินเองลำที่เก่าที่สุดจะหายไป'],
   playSec: ['Play time per kid', 'เวลาเล่นต่อคน'], playSecP: ['After this the ship flies by itself and the next kid can take that number.', 'หมดเวลาแล้วยานจะบินเอง และคนต่อไปกดเลขนั้นได้'],
   demoShips: ['Sample ships at start', 'ยานตัวอย่างตอนเริ่ม'], demoShipsP: ['Added once when the page opens; no more after that.', 'เพิ่มครั้งเดียวตอนเปิดหน้า หลังจากนั้นไม่เพิ่มอีก'],
@@ -225,8 +233,8 @@ const STR = {
   spaceEvents: ['Space events', 'เหตุการณ์ในอวกาศ'], meteor: ['Meteor shower', 'ฝนดาวตก'], flare: ['Solar flare', 'พายุสุริยะ'], hole: ['Black hole', 'หลุมดำ'],
   every: ['every', 'ทุก'], tryNow: ['Try now', 'ลองเลย'],
   eventsP: ['Use the switch to turn an event on or off. Only one event happens at a time.', 'กดสวิตช์เพื่อเปิดหรือปิด เกิดได้ทีละเหตุการณ์'],
-  keys: ['P1 <b>W A S D</b> · P2 <b>arrow keys</b> · P3 <b>I J K L</b> · P4 <b>numpad 8 4 5 6</b><br>USB controllers 1–4 fly P1–P4 (stick or D-pad).<br>Photo station: put the drawing in the camera box and press <b>1–4</b> to fly it as that player, or <b>5</b> for autopilot.',
-         'P1 <b>W A S D</b> · P2 <b>ปุ่มลูกศร</b> · P3 <b>I J K L</b> · P4 <b>แป้นตัวเลข 8 4 5 6</b><br>จอย USB 1–4 ขับ P1–P4 (คันโยกหรือปุ่มทิศทาง)<br>จุดถ่ายรูป: วางรูปวาดในกรอบกล้อง แล้วกด <b>1–4</b> เพื่อขับเป็นผู้เล่นนั้น หรือ <b>5</b> ให้บินเอง'],
+  keys: ['USB controllers 1–4 fly P1–P4 (stick or D-pad).<br>Photo station: put the drawing in the camera box and press <b>1–4</b> to fly it as that player, or <b>5</b> for autopilot.',
+         'จอย USB 1–4 ขับ P1–P4 (คันโยกหรือปุ่มทิศทาง)<br>จุดถ่ายรูป: วางรูปวาดในกรอบกล้อง แล้วกด <b>1–4</b> เพื่อขับเป็นผู้เล่นนั้น หรือ <b>5</b> ให้บินเอง'],
   credit: ['Planet maps: Solar System Scope (CC BY 4.0).', 'ภาพพื้นผิวดาว: Solar System Scope (CC BY 4.0)'],
   reset: ['Reset', 'ค่าเริ่มต้น'], clear: ['Remove all ships', 'ลบยานทั้งหมด'], done: ['Done', 'เสร็จ']
 };
@@ -255,21 +263,31 @@ if (Q.get('screens') === '2' || Q.get('screens') === '1') CFG.screens = +Q.get('
 const saveCfg = () => { try { localStorage.setItem(CFG_KEY, JSON.stringify(CFG)); } catch (_) {} };
 
 /* ---------- players: keyboard, USB controllers (gamepad 1-4 = P1-P4) ---------- */
-const PLAYERS = [
-  { n: 1, color: '#ff5a5a', hint: 'W A S D', up: ['KeyW'], down: ['KeyS'], left: ['KeyA'], right: ['KeyD'] },
-  { n: 2, color: '#3ea8ff', hint: '↑ ← ↓ →', up: ['ArrowUp'], down: ['ArrowDown'], left: ['ArrowLeft'], right: ['ArrowRight'] },
-  { n: 3, color: '#4ee06c', hint: 'I J K L', up: ['KeyI'], down: ['KeyK'], left: ['KeyJ'], right: ['KeyL'] },
-  { n: 4, color: '#ffd21a', get hint() { return L('Num 8 4 5 6', 'แป้นเลข 8 4 5 6'); }, up: ['Numpad8'], down: ['Numpad5', 'Numpad2'], left: ['Numpad4'], right: ['Numpad6'] }
+const KEYSETS = [
+  { hint: () => 'W A S D', up: ['KeyW'], down: ['KeyS'], left: ['KeyA'], right: ['KeyD'] },
+  { hint: () => '↑ ← ↓ →', up: ['ArrowUp'], down: ['ArrowDown'], left: ['ArrowLeft'], right: ['ArrowRight'] },
+  { hint: () => 'I J K L', up: ['KeyI'], down: ['KeyK'], left: ['KeyJ'], right: ['KeyL'] },
+  { hint: () => L('Num 8 4 5 6', 'แป้นเลข 8 4 5 6'), up: ['Numpad8'], down: ['Numpad5', 'Numpad2'], left: ['Numpad4'], right: ['Numpad6'] }
 ];
-PLAYERS.forEach(pl => { pl.ship = null; pl.last = -1e9; pl.inp = { x: 0, y: 0, move: false, btn: false }; });
-const held = new Set(), FLY = new Set(PLAYERS.flatMap(p => [...p.up, ...p.down, ...p.left, ...p.right]));
+const PLAYERS = ['#ff5a5a', '#3ea8ff', '#4ee06c', '#ffd21a'].map((color, i) => ({
+  n: i + 1, color, keys: i, get hint() { return KEYSETS[this.keys].hint(); },
+  ship: null, last: -1e9, inp: { x: 0, y: 0, move: false, btn: false }
+}));
+/* who uses which key set, saved as e.g. "1023" (P1 arrows, P2 WASD); shared by both versions of the game */
+const KEYS_KEY = 'spaceCrayon.exploreKeys';
+try { const o = localStorage.getItem(KEYS_KEY); if (/^[0-3]{4}$/.test(o) && new Set(o).size === 4) PLAYERS.forEach((pl, i) => { pl.keys = +o[i]; }); } catch (_) {}
+const saveKeys = () => { held.clear(); try { localStorage.setItem(KEYS_KEY, PLAYERS.map(pl => pl.keys).join('')); } catch (_) {} };
+/* taking a key set someone else has swaps the two players, so every set always has one owner */
+function setKeys(pl, k) { const other = PLAYERS.find(p => p.keys === k); other.keys = pl.keys; pl.keys = k; saveKeys(); }
+const held = new Set(), FLY = new Set(KEYSETS.flatMap(p => [...p.up, ...p.down, ...p.left, ...p.right]));
 const typing = e => e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName);
 addEventListener('keydown', e => { if (!typing(e) && FLY.has(e.code)) { held.add(e.code); e.preventDefault(); } });
 addEventListener('keyup', e => held.delete(e.code));
 addEventListener('blur', () => held.clear());
 function readInput(pl) {
   const k = a => (a.some(c => held.has(c)) ? 1 : 0);
-  let x = k(pl.right) - k(pl.left), y = k(pl.down) - k(pl.up), btn = false;
+  const ks = KEYSETS[pl.keys];
+  let x = k(ks.right) - k(ks.left), y = k(ks.down) - k(ks.up), btn = false;
   const gp = navigator.getGamepads ? navigator.getGamepads()[pl.n - 1] : null;
   if (gp && gp.connected) {
     const b = i => !!(gp.buttons[i] && gp.buttons[i].pressed), ax = gp.axes[0] || 0, ay = gp.axes[1] || 0;
@@ -1418,8 +1436,19 @@ function renderSlots() {
 const cfgEl = document.getElementById('cfg');
 const every = v => (v <= 0 ? L('Off', 'ปิด') : v < 60 ? v + L(' s', ' วินาที') : (v % 60 ? (v / 60).toFixed(1) : v / 60) + L(' min', ' นาที'));
 const fmt = { sparkle: v => (v ? v + L(' / min', ' ครั้ง/นาที') : L('Off', 'ปิด')), stars: v => '×' + v, bright: v => Math.round(v * 100) + '%', maxShips: v => v, planetScale: v => Math.round(v * 100) + '%', shipScale: v => Math.round(v * 100) + '%', idleSec: v => v + L(' s', ' วินาที'), playSec: v => every(v), demoShips: v => (v ? v : L('None', 'ไม่มี')), soundVol: v => Math.round(v * 100) + '%', meteorEvery: every, flareEvery: every, holeEvery: every };
+const ctlEl = document.getElementById('ctls');
+ctlEl.innerHTML = PLAYERS.map((pl, i) => `<div class="ctl" style="--c:${pl.color}"><b>${pl.n}</b>${KEYSETS.map((_, k) => `<button data-a="keys-${i}-${k}"></button>`).join('')}</div>`).join('');
+function drawControls() {
+  ctlEl.querySelectorAll('button').forEach(b => {
+    const [, i, k] = b.dataset.a.split('-'), on = PLAYERS[i].keys === +k;
+    b.textContent = KEYSETS[k].hint(); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
+    b.setAttribute('aria-label', L('Player', 'ผู้เล่น') + ` ${+i + 1}: ` + b.textContent);
+  });
+  renderSlots(); if (picking) drawPickBtns();
+}
 let lT;
 function applyCfg(key) {
+  drawControls();
   cfgEl.querySelectorAll('input[data-k]').forEach(i => { i.value = CFG[i.dataset.k]; });
   cfgEl.querySelectorAll('input[data-on]').forEach(i => { i.checked = !!CFG[i.dataset.on]; const ev = i.closest('.ev'); if (ev) ev.classList.toggle('off', !i.checked); });
   cfgEl.querySelectorAll('[data-v]').forEach(b => { b.textContent = fmt[b.dataset.v](CFG[b.dataset.v]); });
@@ -1442,7 +1471,8 @@ cfgEl.addEventListener('click', e => {
   if (a.dataset.a === 'ver-1') { try { localStorage.setItem('spaceCrayon.exploreVer', '1'); } catch (_) {} location.href = 'explore.html?lang=' + LANG; }
   if (a.dataset.a.startsWith('scr-')) { CFG.screens = +a.dataset.a.slice(4); saveCfg(); applyCfg('screens'); }
   if (a.dataset.a.startsWith('try-')) { cfgEl.classList.remove('open'); endEvents(); startEvent(a.dataset.a.slice(4)); }
-  if (a.dataset.a === 'reset') { Object.assign(CFG, DEF); saveCfg(); applyCfg(); }
+  if (a.dataset.a.startsWith('keys-')) { const [, i, k] = a.dataset.a.split('-'); setKeys(PLAYERS[i], +k); drawControls(); }
+  if (a.dataset.a === 'reset') { Object.assign(CFG, DEF); saveCfg(); PLAYERS.forEach((pl, i) => { pl.keys = i; }); saveKeys(); applyCfg(); }
   if (a.dataset.a === 'clear') { PLAYERS.forEach(unbind); ships.forEach(s => { if (s.leaving == null) { s.leaving = 1; puff(s, '#cfe3ff', 20); } }); updateCount(); }
 });
 
