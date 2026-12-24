@@ -149,6 +149,8 @@
   <p data-t="maxShipsP"></p>
   <label><span data-t="playSec"></span> <b data-v="playSec"></b><input type="range" data-k="playSec" min="30" max="600" step="30"></label>
   <p data-t="playSecP"></p>
+  <div class="ev"><span class="evhead"><label class="sw"><input type="checkbox" data-on="turnLock"><i></i></label><span data-t="turnLock"></span></span></div>
+  <p data-t="turnLockP"></p>
   <label><span data-t="demoShips"></span> <b data-v="demoShips"></b><input type="range" data-k="demoShips" min="0" max="6" step="1"></label>
   <p data-t="demoShipsP"></p>
   <label><span data-t="planetScale"></span> <b data-v="planetScale"></b><input type="range" data-k="planetScale" min="0.5" max="2" step="0.05"></label>
@@ -222,6 +224,7 @@ const STR = {
   screensP: ['For 2 projectors, make one browser window cover both (the full-screen button only fills one). The inner planets go on the left wall and the outer ones on the right, nothing sits on the corner, and the top bars move to the middle of each wall.', 'ถ้าใช้ 2 จอ ให้หน้าต่างเบราว์เซอร์เดียวคลุมทั้งสองจอ (ปุ่มเต็มจอจะเต็มแค่จอเดียว) ดาววงในอยู่ผนังซ้าย ดาววงนอกอยู่ผนังขวา ไม่มีอะไรทับมุมห้อง และแถบด้านบนจะย้ายไปอยู่กลางแต่ละผนัง'],
   controls: ['⌨️ Keyboard controls', '⌨️ ปุ่มบังคับยาน'], controlsP: ['Pick which keys each player uses. If another player already has those keys, the two players swap.', 'เลือกปุ่มของผู้เล่นแต่ละคน ถ้ามีคนใช้ปุ่มชุดนั้นอยู่แล้ว ทั้งสองคนจะสลับปุ่มกัน'],
   maxShips: ['Max autopilot ships', 'ยานบินเองสูงสุด'], maxShipsP: ['Ships a player is flying don\'t count. When full, the oldest autopilot ship leaves.', 'ยานที่มีคนขับไม่นับ เมื่อเต็ม ยานบินเองลำที่เก่าที่สุดจะหายไป'],
+  turnLock: ['🔒 Lock number until time is up', '🔒 ล็อกเลขจนกว่าจะหมดเวลา'], turnLockP: ['Off: press the same number again to end that turn early and start the next kid. On: the number is blocked until the time runs out.', 'ปิด: กดเลขเดิมอีกครั้งเพื่อจบรอบก่อนเวลาและให้คนต่อไปเล่นได้เลย · เปิด: กดเลขนั้นไม่ได้จนกว่าจะหมดเวลา'],
   playSec: ['Play time per kid', 'เวลาเล่นต่อคน'], playSecP: ['After this the ship flies by itself and the next kid can take that number.', 'หมดเวลาแล้วยานจะบินเอง และคนต่อไปกดเลขนั้นได้'],
   demoShips: ['Sample ships at start', 'ยานตัวอย่างตอนเริ่ม'], demoShipsP: ['Added once when the page opens; no more after that.', 'เพิ่มครั้งเดียวตอนเปิดหน้า หลังจากนั้นไม่เพิ่มอีก'],
   planetScale: ['Planet size', 'ขนาดดาวเคราะห์'], shipScale: ['Spaceship size', 'ขนาดยาน'], idleSec: ['Autopilot after no input', 'บินเองเมื่อไม่มีคนขับ'],
@@ -255,7 +258,7 @@ function setLang(l) { LANG = okLang(l) || 'en'; try { sessionStorage.setItem(LAN
 
 /* ---------- settings (saved in this browser; separate from the classic page) ---------- */
 const CFG_KEY = 'spaceCrayon.explore3d.v1';
-const DEF = { bright: 1.15, maxShips: 16, playSec: 120, planetScale: 1, shipScale: 1.2, idleSec: 20, meteorEvery: 90, flareEvery: 120, holeEvery: 180, demoShips: 3, stars: 1, sparkle: 30, meteorOn: 0, flareOn: 1, holeOn: 0, soundOn: 1, soundVol: 0.7, musicOn: 1, screens: 1, drift: 1 };
+const DEF = { bright: 1.15, maxShips: 16, playSec: 120, turnLock: 0, planetScale: 1, shipScale: 1.2, idleSec: 20, meteorEvery: 90, flareEvery: 120, holeEvery: 180, demoShips: 3, stars: 1, sparkle: 30, meteorOn: 0, flareOn: 1, holeOn: 0, soundOn: 1, soundVol: 0.7, musicOn: 1, screens: 1, drift: 1 };
 const CFG = { ...DEF };
 try { Object.assign(CFG, JSON.parse(localStorage.getItem(CFG_KEY) || '{}')); } catch (_) {}
 if (!CFG.evOff1) { CFG.meteorOn = 0; CFG.holeOn = 0; CFG.evOff1 = 1; }   /* meteor shower and black hole now start off, also for computers that saved them on before */
@@ -900,6 +903,8 @@ function unbind(pl) {
   if (s) { s.player = null; s.autoAt = time; if (s.mode === 'pilot') toAuto(s); }
 }
 const turnLeft = pl => (pl.ship ? Math.max(0, CFG.playSec - (time - pl.start)) : 0);
+/* is the number blocked? With CFG.turnLock off (default) pressing it again hands it to the next kid; the first 3 s stay blocked against a double press */
+const taken = pl => turnLeft(pl) > 0 && (!!CFG.turnLock || time - pl.start < 3);
 const mmss = t => { t = Math.ceil(t); return ((t / 60) | 0) + ':' + String(t % 60).padStart(2, '0'); };
 const busyMsg = pl => L(`Player ${pl.n} is still playing · ${mmss(turnLeft(pl))} left`, `ผู้เล่น ${pl.n} ยังเล่นอยู่ · เหลือ ${mmss(turnLeft(pl))}`);
 function puff(s, color, n) {
@@ -1318,7 +1323,7 @@ function loop(now) {
   PL.forEach(p => place(p, time));
   PLAYERS.forEach(pl => {
     const prevBtn = pl.inp.btn, inp = pl.inp = readInput(pl), s = pl.ship;
-    if (inp.btn && !prevBtn && picking && !(s && s.mode === 'pilot' && time - pl.last < 3)) choose(pl);
+    if (inp.btn && !prevBtn && picking && !(s && s.mode === 'pilot' && time - pl.last < 3)) { if (turnLeft(pl) > 0) ui.toast(busyMsg(pl)); else choose(pl); }   /* a fire button can't end a turn, only the numbers can */
     if (!s) return;
     if (time - pl.start >= CFG.playSec) {
       unbind(pl); trim(); ui.toast(L(`Player ${pl.n}: time's up! Ship #${s.id} flies by itself now`, `ผู้เล่น ${pl.n} หมดเวลา! ยาน #${s.id} บินเองแล้ว`)); return;
@@ -1386,7 +1391,7 @@ function drawPickBtns() {
   pickBtns.innerHTML = '';
   PLAYERS.forEach(pl => {
     const b = document.createElement('button'); b.className = 'pbtn'; b.style.setProperty('--c', pl.color);
-    const bz = turnLeft(pl) > 0; if (bz) b.style.opacity = 0.4;
+    const bz = turnLeft(pl) > 0; if (bz && CFG.turnLock) b.style.opacity = 0.4;
     b.innerHTML = `<b>${pl.n}</b>${L('Player', 'ผู้เล่น')} ${pl.n}<small>${bz ? '⏳ ' + mmss(turnLeft(pl)) : pl.hint}</small>`;
     b.onclick = () => choose(pl); pickBtns.appendChild(b);
   });
@@ -1395,7 +1400,7 @@ function drawPickBtns() {
 }
 function choose(pl) {
   if (!picking) return;
-  if (pl && pl !== 'x' && turnLeft(pl) > 0) { ui.toast(busyMsg(pl)); return; }
+  if (pl && pl !== 'x' && taken(pl)) { ui.toast(busyMsg(pl)); return; }
   const img = picking.img; picking = null;
   if (pl !== 'x') addShip(img, pl);
   nextPick();
@@ -1412,13 +1417,13 @@ addEventListener('keydown', e => {
 let shooting = false;
 async function station(n) {
   const pl = n <= 4 ? PLAYERS[n - 1] : null;
-  if (pl && turnLeft(pl) > 0) { ui.toast(busyMsg(pl)); SND.chime && SND.chime(); return; }
+  if (pl && taken(pl)) { ui.toast(busyMsg(pl)); SND.chime && SND.chime(); return; }
   if (shooting) return;
   shooting = true;
   try {
     const img = await ui.grab();
     if (!img) return;
-    if (pl && turnLeft(pl) > 0) { ui.toast(busyMsg(pl)); return; }
+    if (pl && taken(pl)) { ui.toast(busyMsg(pl)); return; }
     addShip(img, pl);
     ui.toast(pl ? L(`Player ${n}, fly! You have ${mmss(CFG.playSec)}`, `ผู้เล่น ${n} ออกบินได้! มีเวลา ${mmss(CFG.playSec)}`) : L('Off it goes on autopilot! 🚀', 'ยานบินเองออกเดินทางแล้ว! 🚀'));
   } finally { shooting = false; }
