@@ -621,6 +621,8 @@ function setupShipInput(onShip, o = {}) {
   document.body.appendChild(camBox);
   const video = camBox.querySelector('video'), camView = camBox.querySelector('.sc-cam-view'), bShot = camBox.querySelector('.sc-cam-shot');
   let stream = null, starting = false;
+  /* phones and tablets use the back camera; computers keep their default webcam. iPads call themselves "Macintosh", but Macs have no touch screen */
+  const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
   const remember = on => { try { localStorage.setItem(CAM_KEY, on ? '1' : '0'); } catch (_) {} };
   async function camStart() {
     if (stream) return true;
@@ -628,7 +630,7 @@ function setupShipInput(onShip, o = {}) {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { toast(T('No camera here', 'ไม่พบกล้อง')); return false; }
     starting = true;
     try {
-      stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+      stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 }, ...(mobile && { facingMode: { ideal: 'environment' } }) }, audio: false });
       video.srcObject = stream; await video.play();
       if (video.videoWidth) camView.style.aspectRatio = video.videoWidth + '/' + video.videoHeight;
       camBox.classList.add('on'); bCam.classList.add('big'); remember(true); return true;
