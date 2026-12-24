@@ -558,14 +558,20 @@ function setupShipInput(onShip, o = {}) {
   .sc-drop{position:fixed;inset:12px;border:4px dashed #ffd21a;border-radius:28px;display:none;align-items:center;justify-content:center;z-index:28;
     font:600 34px "Fredoka",system-ui,sans-serif;color:#ffd21a;background:rgba(0,0,10,.55)}
   .sc-drop.on{display:flex}
-  .sc-cam{position:fixed;left:16px;bottom:44px;width:min(280px,30vw);aspect-ratio:4/3;border-radius:16px;overflow:hidden;z-index:20;display:none;
+  .sc-cam{position:fixed;left:16px;bottom:44px;width:min(280px,30vw);z-index:20;display:none}
+  .sc-cam-view{position:relative;aspect-ratio:4/3;border-radius:16px;overflow:hidden;cursor:pointer;touch-action:manipulation;
     background:#000;border:2px solid rgba(255,255,255,.3);box-shadow:0 8px 30px rgba(0,0,0,.5)}
   .sc-cam.on{display:block}
+  @media (max-width:600px){.sc-cam{bottom:92px;width:44vw}}   /* phones: sit above the button bar */
   .sc-cam video{width:100%;height:100%;object-fit:fill;display:block}
   .sc-cam-guide{position:absolute;left:15%;right:15%;top:10%;bottom:10%;border:2px dashed rgba(255,210,26,.9);border-radius:10px;box-shadow:0 0 0 999px rgba(0,0,0,.35)}
   .sc-cam-tip{position:absolute;left:0;right:0;bottom:0;padding:4px 6px;text-align:center;font:600 12px "Fredoka",system-ui,sans-serif;color:#fff;background:rgba(0,0,0,.55)}
   .sc-cam-tip b{color:#ffd21a}
-  .sc-cam-x{position:absolute;right:6px;top:6px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font:600 14px system-ui;cursor:pointer}
+  .sc-cam-shot{position:absolute;left:calc(100% + 12px);top:50%;transform:translateY(-50%);width:72px;height:72px;padding:0;border-radius:50%;
+    border:4px solid #fff;background:#ff8c1a;color:#fff;font-size:32px;line-height:1;cursor:pointer;touch-action:manipulation;
+    -webkit-tap-highlight-color:transparent;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+  .sc-cam-shot:active{transform:translateY(-50%) scale(.9)}
+  .sc-cam-x{position:absolute;right:6px;top:6px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font:600 14px system-ui;cursor:pointer}
   .sc-cam-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
   .sc-cam.snap .sc-cam-flash{animation:sc-flash .45s ease-out}
   @keyframes sc-flash{from{opacity:1}to{opacity:0}}`;
@@ -608,12 +614,12 @@ function setupShipInput(onShip, o = {}) {
   bRnd.onclick = () => onShip(kidShip((Math.random() * 1e9) | 0), 'surprise');
   bFs.onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); };
 
-  /* webcam: hold the drawing up to the camera inside the yellow box and press Space */
+  /* webcam: hold the drawing up to the camera inside the yellow box, then tap the 📸 button (or the picture) or press Space */
   const CAM_KEY = 'spaceCrayon.cam';
-  const camBox = el('div', 'sc-cam', '<video playsinline muted></video><div class="sc-cam-guide"></div><div class="sc-cam-flash"></div>' +
-    '<div class="sc-cam-tip"></div><button class="sc-cam-x">✕</button>');
+  const camBox = el('div', 'sc-cam', '<div class="sc-cam-view"><video playsinline muted></video><div class="sc-cam-guide"></div><div class="sc-cam-flash"></div>' +
+    '<div class="sc-cam-tip"></div><button class="sc-cam-x">✕</button></div><button class="sc-cam-shot">📸</button>');
   document.body.appendChild(camBox);
-  const video = camBox.querySelector('video');
+  const video = camBox.querySelector('video'), camView = camBox.querySelector('.sc-cam-view'), bShot = camBox.querySelector('.sc-cam-shot');
   let stream = null, starting = false;
   const remember = on => { try { localStorage.setItem(CAM_KEY, on ? '1' : '0'); } catch (_) {} };
   async function camStart() {
@@ -624,7 +630,7 @@ function setupShipInput(onShip, o = {}) {
     try {
       stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
       video.srcObject = stream; await video.play();
-      if (video.videoWidth) camBox.style.aspectRatio = video.videoWidth + '/' + video.videoHeight;
+      if (video.videoWidth) camView.style.aspectRatio = video.videoWidth + '/' + video.videoHeight;
       camBox.classList.add('on'); bCam.classList.add('big'); remember(true); return true;
     } catch (e) { stream = null; toast(T('Camera blocked', 'กล้องถูกปิดกั้น')); return false; }
     finally { starting = false; }
@@ -657,7 +663,9 @@ function setupShipInput(onShip, o = {}) {
     return img;
   }
   bCam.onclick = () => (stream ? camStop() : camStart());
-  camBox.querySelector('.sc-cam-x').onclick = camStop;
+  camBox.querySelector('.sc-cam-x').onclick = e => { e.stopPropagation(); camStop(); };
+  camView.onclick = snap;
+  bShot.onclick = () => { bShot.blur(); snap(); };   /* blur: a later Space press must not click it a second time */
   addEventListener('keydown', e => {
     if (e.code !== 'Space' || e.repeat || modal.classList.contains('open')) return;
     if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
@@ -688,7 +696,9 @@ function setupShipInput(onShip, o = {}) {
     bDraw.textContent = '✏️ ' + T('Draw', 'วาดยาน'); bUp.textContent = '📷 ' + T('Upload', 'อัปโหลด');
     bRnd.textContent = '🎲 ' + T('Surprise', 'สุ่ม'); bCam.textContent = '📸 ' + T('Camera', 'กล้อง');
     bFs.title = T1('Full screen', 'เต็มจอ'); camBox.querySelector('.sc-cam-x').title = T('Camera off', 'ปิดกล้อง');
-    camBox.querySelector('.sc-cam-tip').innerHTML = T1('Fill the box with the paper', 'ให้กระดาษเต็มกรอบ') + ' · <b>Space</b> = ' + T1('photo', 'ถ่ายรูป');
+    camBox.querySelector('.sc-cam-tip').innerHTML = T1('Fill the box with the paper', 'ให้กระดาษเต็มกรอบ') + ' · ' +
+      (matchMedia('(pointer: coarse)').matches ? T1('tap 📸', 'แตะ 📸') : '<b>Space</b> / 📸 = ' + T1('photo', 'ถ่ายรูป'));
+    bShot.title = T('Take photo', 'ถ่ายรูป'); bShot.setAttribute('aria-label', bShot.title);
     drop.textContent = T('Drop drawings here', 'วางรูปที่นี่');
     cardHead.innerHTML = `<h3>${T('Draw your spaceship 🚀', 'วาดยานอวกาศของหนู')}</h3><p>${T('Point the front to the right →', 'ให้หัวยานหันไปทางขวา')}</p>`;
     sizeLabel(); bClr.textContent = T('Clear', 'ล้าง'); bCancel.textContent = T('Cancel', 'ยกเลิก'); bGo.textContent = T('Launch!', 'ปล่อยยาน') + ' 🚀';
