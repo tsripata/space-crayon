@@ -25,6 +25,8 @@ Settings (language, camera, game options) are saved in the browser.
 
 In both Explore versions, ⚙️ Settings → **Keyboard controls** chooses which keys (W A S D, arrows, I J K L or numpad) each player uses. Picking keys that another player has swaps the two.
 
+Each kid gets a set play time (⚙️ **Play time per kid**, 2 minutes by default). Pressing the same number 1–4 again ends that turn early: the new drawing takes over and the old ship flies on by itself. Turn on **Lock number until time is up** to block the number until the time runs out.
+
 ## Two projectors on two walls (version 2)
 
 `explore3d.html` can spread one picture over two projectors, for example on two walls that meet in a corner. In ⚙️ Settings pick **2 projectors / 2 walls** (or open it with `?screens=2`):
